@@ -62,7 +62,7 @@ dependencies = [
 [tool.hatch.envs.dev.scripts]
 # run as `hatch run dev:scriptname`
 check = "mypy --install-types --non-interactive {args:kitsunekko_tools tests}"
-format = "bash \"$(git rev-parse --show-toplevel)/format.sh\""
+format = "hatch check fmt --fix"
 test = "pytest;"
 
 [tool.hatch.envs.hatch-test]
@@ -83,24 +83,25 @@ randomize = true
 # https://hatch.pypa.io/latest/tutorials/testing/overview/#testing-projects
 python = ["3.13", ]
 
-[tool.hatch.envs.hatch-static-analysis]
-# https://hatch.pypa.io/latest/how-to/static-analysis/behavior/
+# https://hatch.pypa.io/latest/config/internal/static-analysis/
+[tool.hatch.envs.hatch-check-fmt]
 dependencies = [
     "black",
-    "flake8",
     "isort",
     "pyupgrade",
 ]
 
-[tool.hatch.envs.hatch-static-analysis.scripts]
+[tool.hatch.envs.hatch-check-fmt.scripts]
 format-check = [
     "black --check --diff {args:.}",
     "isort --check-only --diff {args:.}",
 ]
-format-fix = [
-    # run as: hatch fmt -f
-    "bash \"$(git rev-parse --show-toplevel)/scripts/format.sh\" ",
-]
+format-fix = 'bash "{root}/scripts/format.sh"'
+
+[tool.hatch.envs.hatch-check-code]
+dependencies = ["flake8"]
+
+[tool.hatch.envs.hatch-check-code.scripts]
 lint-check = "flake8 --max-line-length 120 {args:.}"
 lint-fix = "lint-check"
 
