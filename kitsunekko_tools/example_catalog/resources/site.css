@@ -52,6 +52,16 @@
     --normal-underline-color: transparent;
     --hover-underline-color: transparent;
 
+    /* Catalog layout and controls */
+    --index-page-width: max(1800px, 90vw);
+    --entry-page-width: max(1400px, 90vw);
+    --table-highlight-color: hsl(0 0% 0% / 0.04);
+    --table-header-color: hsl(0 0% 0% / 0.09);
+    --tag-font-size: 0.8em;
+    --button-border-color: var(--border-color, #d0d0d0);
+    --button-background-color: var(--article-background, white);
+    --button-background-color-hover: rgba(127, 127, 127, 0.08);
+
     /* Fonts */
     --serif-font-families:
         "Noto Serif", "DejaVu Serif", "Liberation Serif", "Times New Roman", "Noto Serif CJK JP", "IPAexMincho",
@@ -403,144 +413,6 @@ header a.guide_link {
     --hover-underline-color: rgb(200, 0, 68);
 }
 
-/* body */
-
-#divbodyholder {
-    overflow-wrap: break-word;
-    margin: var(--divbody-padding) 0 var(--divbody-padding);
-    flex: 1 0 auto;
-}
-
-#divbodyholder > div {
-    margin: 0 auto;
-    width: 100%;
-    max-width: var(--article-page-width);
-}
-
-/* container for articles */
-
-#divbodyholder > #divbody {
-    border: 1px solid var(--box-sep-color);
-    background-color: var(--article-background, white);
-    padding: 0 var(--divbody-padding) var(--divbody-padding);
-    box-shadow: 0 1px 4px 0 var(--elem-shadow-color);
-}
-
-/* main */
-
-main * + * {
-    margin-block: 1rem 0;
-}
-
-main a,
-main article {
-    margin-block: 0;
-}
-article > h1:first-child {
-    margin-block-end: 0px;
-}
-
-main ::selection {
-    background-color: #b3d4fc;
-    color: #000;
-    text-shadow: none;
-}
-
-main p {
-    line-height: 1.5;
-}
-
-code,
-pre {
-    font-family: var(--monospace-font-families);
-}
-
-code {
-    word-break: keep-all;
-    font-size: 85%;
-    border-radius: 4px;
-}
-
-pre {
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    background-color: var(--code-bg-color);
-    border-radius: 6px;
-    padding: 1rem;
-    line-height: 1.45;
-}
-
-#all_posts {
-    margin-top: var(--gap-small);
-    text-align: center;
-}
-
-article {
-    display: flow-root;
-}
-
-/* Article headers */
-
-main h1 {
-    margin-block: 1.5rem 0;
-    line-height: 1.25;
-    clear: both;
-    color: var(--header-color, currentColor);
-}
-
-main h1 {
-    font-size: 1.7rem;
-}
-
-main a {
-    transition:
-        filter 0.2s,
-        color 0.2s;
-}
-
-main a:hover {
-    filter: hue-rotate(-20deg) brightness(120%);
-}
-
-/* Highlight targets */
-
-main [id] {
-    --target-shift: calc(10px + var(--header-height));
-
-    position: relative;
-    scroll-margin-top: var(--target-shift);
-    scroll-snap-align: start;
-}
-
-main [id]::after {
-    content: "";
-    position: absolute;
-    display: block;
-    left: 0;
-    bottom: -3px;
-    height: 2px;
-    width: min(33%, 275px);
-    background-image: linear-gradient(to right, var(--target-color), var(--target-color) 33%, transparent);
-    transition: clip-path 1s ease-out;
-    /* Hidden by default */
-    clip-path: inset(0 100% 0 0);
-}
-
-main [id]:target::after {
-    clip-path: inset(0);
-}
-
-/* Tables */
-
-table {
-    border-collapse: collapse;
-    border-spacing: 0;
-}
-
-main table td:first-child {
-    white-space: nowrap;
-}
-
 /* Menu button */
 
 input#menu-btn {
@@ -721,8 +593,9 @@ header:has(#menu-btn:checked) {
         interactivity: inert;
     }
 
-    & ~ :is(#divbodyholder, footer) {
-        /* While the sidebar is open, pressing Tab skips links and controls in the article and footer. */
+    & ~ :is(#divbodyholder, .subtitle_catalog_main_wrap, footer) {
+        /* While the menu is open, Tab skips the page content and footer.
+           https://developer.mozilla.org/en-US/docs/Web/CSS/interactivity */
         interactivity: inert;
     }
 
@@ -785,9 +658,6 @@ header:has(#menu-btn:checked) {
 
     &:is(:hover, :active) {
         background-color: var(--sidebar-item-background-color-hover, #3f3f3f);
-    }
-
-    &:is(:hover, :active) {
         color: var(--sidebar-important-link-color-hover, #f1f1f1);
     }
 }
@@ -871,141 +741,166 @@ header:has(#menu-btn:checked) {
     background-color: var(--sidebar-item-background-color-hover, #3f3f3f);
 }
 
-/* copy/select button for code blocks */
+/* body */
 
-.pre-wrap {
-    /* Wraps all pre tags. */
-    position: relative;
+#divbodyholder {
+    overflow-wrap: break-word;
+    margin: var(--divbody-padding) 0 var(--divbody-padding);
+    flex: 1 0 auto;
 }
 
-pre > .code_select_button {
-    position: absolute;
-    display: block;
-    font-size: 0.75rem;
-    font-weight: bold;
-    padding: 3px 6px;
-    margin: 0;
-    right: 6px;
-    top: 6px;
-    text-transform: capitalize;
-    background-color: var(--code-bg-color);
-    border: 1px solid #1b1f2426;
-    border-radius: 6px;
-    transition:
-        background-color cubic-bezier(0.33, 1, 0.68, 1) 80ms,
-        opacity ease-in 0.15s,
-        visibility ease-in 0.15s;
-    color: #57606a;
-    cursor: pointer;
-    visibility: hidden;
-    opacity: 0;
+#divbodyholder > div {
+    margin: 0 auto;
+    width: 100%;
+    max-width: var(--article-page-width);
 }
 
-pre > .code_select_button::before {
-    content: "";
-    background-image: url("img/copy-to-clip.svg");
-    background-size: contain;
-    background-repeat: no-repeat;
-    display: inline-block;
-    width: 18px;
-    height: 18px;
-    margin-right: -4px;
-    cursor: pointer;
-    filter: invert(34%) sepia(19%) saturate(307%) hue-rotate(171deg) brightness(99%) contrast(87%);
+/* container for articles */
+
+#divbodyholder > #divbody {
+    border: 1px solid var(--box-sep-color);
+    background-color: var(--article-background, white);
+    padding: 0 var(--divbody-padding) var(--divbody-padding);
+    box-shadow: 0 1px 4px 0 var(--elem-shadow-color);
 }
 
-pre > .code_select_button:is(:hover, :active, :focus) {
-    background-color: #f3f4f6;
+/* Subtitle catalog - main */
+
+.subtitle_catalog_main_wrap {
+    flex: 1 0 auto;
+    overflow-wrap: break-word;
+    margin: var(--gap-large) 0 var(--gap-large);
 }
 
-pre > .code_select_button:active {
-    background-color: #ebecf0;
+.subtitle_catalog_main {
+    background-color: transparent;
+    margin: 0 auto;
+    width: 100%;
+    max-width: var(--index-page-width);
+    padding: 0;
 }
 
-pre:is(:hover, :active, :focus) > .code_select_button {
-    visibility: visible;
-    opacity: 1;
+.subtitle_catalog_main input + * {
+    margin-block-start: 0;
 }
 
-/* Status tooltip for copy/select button */
+/* Subtitle entries */
 
-pre > .code_select_button::after {
-    display: block;
-    content: "";
-    line-height: 18px;
-    min-width: 90px;
-    background-color: #000000b2;
-    color: #fff;
-    text-align: center;
-    border-radius: 6px;
-    padding: 3px 0px;
-    position: absolute;
-    z-index: 150;
-    top: 0px;
-    right: calc(100% + 6px);
-    opacity: 0;
-    visibility: hidden;
+#divbodyholder > .entry_main_wrap {
+    /* List of subtitle files */
+    max-width: var(--entry-page-width);
 }
 
-pre:is(:hover, :active, :focus) > .code_select_button[status]::after {
-    visibility: visible;
-    opacity: 1;
+/* main */
+
+main * + * {
+    margin-block: 1rem 0;
 }
 
-pre > .code_select_button[status="copied"]::after {
-    content: "Copied.";
+main a,
+main article {
+    margin-block: 0;
+}
+article > h1:first-child {
+    margin-block-end: 0px;
 }
 
-pre > .code_select_button[status="selected"]::after {
-    content: "Selected.";
+main ::selection {
+    background-color: #b3d4fc;
+    color: #000;
+    text-shadow: none;
 }
 
-/* Footer */
-
-footer {
-    font-size: 1rem;
-    border-top: solid 1px var(--box-sep-color, #ccc);
-    background-color: #51628f;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.33), rgba(0, 0, 0, 0.66)), url("img/bg.webp");
-    color: white;
-    text-shadow: #0006 1px 1px 2px;
-    position: relative;
-}
-
-footer p {
+main p {
     line-height: 1.5;
 }
 
-footer a,
-footer a:visited {
-    color: #e9e2dc;
+code,
+pre {
+    font-family: var(--monospace-font-families);
 }
 
-footer a:is(:hover, :active, :focus) {
-    color: #fff8ee;
+code {
+    word-break: keep-all;
+    font-size: 85%;
+    border-radius: 4px;
 }
 
-footer > .footer-bottom {
-    background-color: #0004;
-    font-size: 0.875rem;
+pre {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    background-color: var(--code-bg-color);
+    border-radius: 6px;
+    padding: 1rem;
+    line-height: 1.45;
+}
+
+#all_posts {
+    margin-top: var(--gap-small);
     text-align: center;
-    padding: 10px 4px;
-    border-top: 1px solid #ffffff1e;
 }
 
-/* Catalog controls and tables override the base theme. */
-/* Body */
+article {
+    display: flow-root;
+}
 
-:root,
-:root.light {
-    --index-page-width: max(1800px, 90vw);
-    --entry-page-width: max(1400px, 90vw);
-    --table-highlight-color: hsl(0 0% 0% / 0.04);
-    --table-header-color: hsl(0 0% 0% / 0.09);
-    --tag-font-size: 0.8em;
-    --button-border-color: var(--border-color, #d0d0d0);
-    --button-background-color: var(--article-background, white);
-    --button-background-color-hover: rgba(127, 127, 127, 0.08);
+/* Article headers */
+
+main h1 {
+    margin-block: 1.5rem 0;
+    line-height: 1.25;
+    clear: both;
+    color: var(--header-color, currentColor);
+    font-size: 1.7rem;
+}
+
+main a {
+    transition:
+        filter 0.2s,
+        color 0.2s;
+}
+
+main a:hover {
+    filter: hue-rotate(-20deg) brightness(120%);
+}
+
+/* Highlight targets */
+
+main [id] {
+    --target-shift: calc(10px + var(--header-height));
+
+    position: relative;
+    scroll-margin-top: var(--target-shift);
+    scroll-snap-align: start;
+}
+
+main [id]::after {
+    content: "";
+    position: absolute;
+    display: block;
+    left: 0;
+    bottom: -3px;
+    height: 2px;
+    width: min(33%, 275px);
+    background-image: linear-gradient(to right, var(--target-color), var(--target-color) 33%, transparent);
+    transition: clip-path 1s ease-out;
+    /* Hidden by default */
+    clip-path: inset(0 100% 0 0);
+}
+
+main [id]:target::after {
+    clip-path: inset(0);
+}
+
+/* Tables */
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+main table td:first-child {
+    white-space: nowrap;
 }
 
 /* Labels for ASS and SRT */
@@ -1028,40 +923,6 @@ main a[href$=".srt"]::before {
 main a[href$=".srt"]::before {
     content: "srt";
     background-color: rgb(0, 177, 15);
-}
-
-/* Subtitle catalog - main */
-
-.subtitle_catalog_main_wrap {
-    flex: 1 0 auto;
-    overflow-wrap: break-word;
-    margin: var(--gap-large) 0 var(--gap-large);
-}
-
-/* The index has its own wide wrapper, outside the entry page's #divbodyholder rule.
-   While the menu is open, Tab skips the catalog links behind it.
-   https://developer.mozilla.org/en-US/docs/Web/CSS/interactivity */
-header:has(#menu-btn:checked) ~ .subtitle_catalog_main_wrap {
-    interactivity: inert;
-}
-
-.subtitle_catalog_main {
-    background-color: transparent;
-    margin: 0 auto;
-    width: 100%;
-    max-width: var(--index-page-width);
-    padding: 0;
-}
-
-.subtitle_catalog_main input + * {
-    margin-block-start: 0;
-}
-
-/* Subtitle entries */
-
-#divbodyholder > .entry_main_wrap {
-    /* List of subtitle files */
-    max-width: var(--entry-page-width);
 }
 
 .entries_table {
@@ -1337,6 +1198,95 @@ input[type="radio"].filter_by_type_input {
     }
 }
 
+/* copy/select button for code blocks */
+
+.pre-wrap {
+    /* Wraps all pre tags. */
+    position: relative;
+}
+
+pre > .code_select_button {
+    position: absolute;
+    display: block;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 3px 6px;
+    margin: 0;
+    right: 6px;
+    top: 6px;
+    text-transform: capitalize;
+    background-color: var(--code-bg-color);
+    border: 1px solid #1b1f2426;
+    border-radius: 6px;
+    transition:
+        background-color cubic-bezier(0.33, 1, 0.68, 1) 80ms,
+        opacity ease-in 0.15s,
+        visibility ease-in 0.15s;
+    color: #57606a;
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+}
+
+pre > .code_select_button::before {
+    content: "";
+    background-image: url("img/copy-to-clip.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: -4px;
+    cursor: pointer;
+    filter: invert(34%) sepia(19%) saturate(307%) hue-rotate(171deg) brightness(99%) contrast(87%);
+}
+
+pre > .code_select_button:is(:hover, :active, :focus) {
+    background-color: #f3f4f6;
+}
+
+pre > .code_select_button:active {
+    background-color: #ebecf0;
+}
+
+pre:is(:hover, :active, :focus) > .code_select_button {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Status tooltip for copy/select button */
+
+pre > .code_select_button::after {
+    display: block;
+    content: "";
+    line-height: 18px;
+    min-width: 90px;
+    background-color: #000000b2;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 3px 0px;
+    position: absolute;
+    z-index: 150;
+    top: 0px;
+    right: calc(100% + 6px);
+    opacity: 0;
+    visibility: hidden;
+}
+
+pre:is(:hover, :active, :focus) > .code_select_button[status]::after {
+    visibility: visible;
+    opacity: 1;
+}
+
+pre > .code_select_button[status="copied"]::after {
+    content: "Copied.";
+}
+
+pre > .code_select_button[status="selected"]::after {
+    content: "Selected.";
+}
+
 /* Download buttons (select all and downlaod selected) */
 
 .select-all-btn,
@@ -1439,4 +1389,37 @@ input[type="radio"].filter_by_type_input {
     .no-js-msg {
         display: block;
     }
+}
+
+/* Footer */
+
+footer {
+    font-size: 1rem;
+    border-top: solid 1px var(--box-sep-color, #ccc);
+    background-color: #51628f;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.33), rgba(0, 0, 0, 0.66)), url("img/bg.webp");
+    color: white;
+    text-shadow: #0006 1px 1px 2px;
+    position: relative;
+}
+
+footer p {
+    line-height: 1.5;
+}
+
+footer a,
+footer a:visited {
+    color: #e9e2dc;
+}
+
+footer a:is(:hover, :active, :focus) {
+    color: #fff8ee;
+}
+
+footer > .footer-bottom {
+    background-color: #0004;
+    font-size: 0.875rem;
+    text-align: center;
+    padding: 10px 4px;
+    border-top: 1px solid #ffffff1e;
 }
