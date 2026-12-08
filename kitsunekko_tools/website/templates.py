@@ -100,6 +100,13 @@ def mime_type_filter(path: pathlib.Path | str) -> str:
     return mime or FALLBACK_MIME_TYPE
 
 
+# Add custom filter for converting absolute paths to relative paths
+# This filter will be used in templates like: {{ '/img/logo.webp'| relative_path }}
+@beartype
+def relative_filter(resource_path: pathlib.Path, html_file_path: pathlib.Path) -> str:
+    return as_relative_to(html_file_path, resource_path).as_posix()
+
+
 @beartype
 class TemplateType(enum.Enum):
     blog = enum.auto()
@@ -131,7 +138,7 @@ class JinjaEnvHolder:
         )
 
         # Add custom filters for file paths and converting paths to HTML
-        env.filters["as_relative_to"] = self._relative_filter
+        env.filters["as_relative_to"] = relative_filter
         env.filters["as_rel"] = relative_to_output_filter
         env.filters["as_rel_url"] = make_relative_url
         env.filters["as_root_url"] = self._make_root_url_filter
@@ -167,12 +174,6 @@ class JinjaEnvHolder:
         if not relative.parts:
             return "/"
         return "/" + url_quote_path(relative)
-
-    # Add custom filter for converting absolute paths to relative paths
-    # This filter will be used in templates like: {{ '/img/logo.webp'| relative_path }}
-    @beartype
-    def _relative_filter(self, resource_path: pathlib.Path, html_file_path: pathlib.Path) -> str:
-        return as_relative_to(html_file_path, resource_path).as_posix()
 
     @beartype
     def _relative_to_site_dir_filter(self, path: str | pathlib.Path) -> str:
