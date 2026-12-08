@@ -102,15 +102,17 @@
     --table-header-color: var(--background-secondary-color);
     --article-background: #fff9f3cc;
 
-    --link: #d47999;
+    --link: #943954;
     --link-visited: var(--link);
     --link-black: #973f22;
 
     --code-bg-color: #ffdeeb;
 
-    --sidebar-link-color: #f98e9a;
+    --sidebar-link-color: var(--link);
     --sidebar-background-color: #fff1ea;
-    --sidebar-link-color-hover: #d47999;
+    /* Keep sidebar links readable against the patterned background and when hovered or focused. */
+    --sidebar-link-color-hover: #682237;
+    --sidebar-important-link-color-hover: var(--sidebar-link-color-hover);
     --sidebar-item-background-color-hover: #f59f92;
 
     --box-sep-color: rgba(149, 93, 75, 0.231);
@@ -1062,7 +1064,8 @@ main a[href$=".srt"]::before {
     top: 50%;
     left: 50%;
     background-color: rgba(0, 0, 0, 0.8);
-    color: var(--sidebar-link-color-hover, white);
+    /* The overlay stays dark even when the sidebar uses dark text on a light background. */
+    color: white;
     padding: 20px;
     border-radius: 5px;
     z-index: 9999;
