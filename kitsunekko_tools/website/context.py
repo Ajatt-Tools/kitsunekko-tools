@@ -11,7 +11,7 @@ from kitsunekko_tools.entry import EntryType
 from kitsunekko_tools.website.filesystem import full_site_url_to_resource
 
 INDEX_TEMPLATE_NAME = "index.html"
-NOT_FOUND_TEMPLATE_NAME = "not_found.html"
+NOT_FOUND_TEMPLATE_NAME = "404.html"
 DRAMA_INDEX_TEMPLATE_NAME = "drama.html"
 ENTRY_TEMPLATE_NAME = "entry.html"
 SITEMAP_TEMPLATE_NAME = "sitemap.xml"

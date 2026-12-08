@@ -232,7 +232,7 @@ class WebSiteBuilder:
         )
 
     def generate_not_found_page(self) -> None:
-        """Generate the index page with all entries."""
+        """Publish the custom GitHub Pages error document at the site root."""
         print(f"Rebuilding: {self._paths.not_found_file_path.name}")
         self._paths.not_found_file_path.write_text(
             render_template(

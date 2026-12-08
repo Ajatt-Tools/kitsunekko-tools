@@ -4,6 +4,7 @@ import dataclasses
 import datetime
 import enum
 import mimetypes
+import os
 import pathlib
 from types import SimpleNamespace
 from typing import Any
@@ -129,50 +130,11 @@ class JinjaEnvHolder:
             undefined=jinja2.StrictUndefined,
         )
 
-        # Add custom filter for converting absolute paths to relative paths
-        # This filter will be used in templates like: {{ '/img/logo.webp'| relative_path }}
-        @beartype
-        def relative_filter(resource_path: pathlib.Path, html_file_path: pathlib.Path) -> str:
-            return as_relative_to(html_file_path, resource_path).as_posix()
-
-        @beartype
-        def relative_to_site_dir_filter(path: str | pathlib.Path) -> str:
-            return str(pathlib.Path(path).relative_to(self._site_dir_path))
-
-        @beartype
-        def full_url_filter(path: str | pathlib.Path) -> str:
-            return full_site_url_to_resource(
-                global_url=self._cfg.site_url,
-                site_dir=self._site_dir_path,  # _site
-                file_path=pathlib.Path(path),
-            )
-
-        @beartype
-        def as_abs_path_to_site_dir_filter(path: str | pathlib.Path) -> pathlib.Path:
-            return self._site_dir_path.resolve().joinpath(path)
-
-        @beartype
-        def as_subtitle_download_url_filter(path: pathlib.Path) -> str:
-            """
-            Make a URL like this: https://raw.githubusercontent.com/Ajatt-Tools/kitsunekko-mirror/refs/heads/main/subtitles/ShowName/file.srt
-            """
-            return as_subtitle_download_url(path, self._cfg)
-
-        @beartype
-        def as_subtitle_git_url_filter(path: pathlib.Path) -> str:
-            """
-            Make a URL like this: https://github.com/Ajatt-Tools/kitsunekko-mirror/tree/main/subtitles/ShowName
-            """
-            return full_site_url_to_resource(
-                global_url=no_trailing_slash(self._cfg.git_subtitles_dir_url),
-                site_dir=self._cfg.destination,
-                file_path=path,
-            )
-
         # Add custom filters for file paths and converting paths to HTML
         env.filters["as_relative_to"] = relative_filter
         env.filters["as_rel"] = relative_to_output_filter
         env.filters["as_rel_url"] = make_relative_url
+        env.filters["as_root_url"] = self.make_root_url_filter
         env.filters["relative_to_site_dir"] = relative_to_site_dir_filter
         env.filters["as_full_url"] = full_url_filter
         env.filters["as_abs_path_to_site_dir"] = as_abs_path_to_site_dir_filter
@@ -197,6 +159,54 @@ class JinjaEnvHolder:
         env.globals["join_url"] = join_url
 
         return env
+
+    def make_root_url_filter(self, path: str | pathlib.Path) -> str:
+        """Return the encoded URL from the site root. Raise ValueError for paths outside the output directory."""
+        # Normalize ".." without following symlinks away from their published names.
+        relative = pathlib.Path(os.path.abspath(path)).relative_to(os.path.abspath(self._site_dir_path))
+        if not relative.parts:
+            return "/"
+        return "/" + url_quote_path(relative)
+
+    # Add custom filter for converting absolute paths to relative paths
+    # This filter will be used in templates like: {{ '/img/logo.webp'| relative_path }}
+    @beartype
+    def relative_filter(self, resource_path: pathlib.Path, html_file_path: pathlib.Path) -> str:
+        return as_relative_to(html_file_path, resource_path).as_posix()
+
+    @beartype
+    def relative_to_site_dir_filter(self, path: str | pathlib.Path) -> str:
+        return str(pathlib.Path(path).relative_to(self._site_dir_path))
+
+    @beartype
+    def full_url_filter(self, path: str | pathlib.Path) -> str:
+        return full_site_url_to_resource(
+            global_url=self._cfg.site_url,
+            site_dir=self._site_dir_path,  # _site
+            file_path=pathlib.Path(path),
+        )
+
+    @beartype
+    def as_abs_path_to_site_dir_filter(self, path: str | pathlib.Path) -> pathlib.Path:
+        return self._site_dir_path.resolve().joinpath(path)
+
+    @beartype
+    def as_subtitle_download_url_filter(self, path: pathlib.Path) -> str:
+        """
+        Make a URL like this: https://raw.githubusercontent.com/Ajatt-Tools/kitsunekko-mirror/refs/heads/main/subtitles/ShowName/file.srt
+        """
+        return as_subtitle_download_url(path, self._cfg)
+
+    @beartype
+    def as_subtitle_git_url_filter(self, path: pathlib.Path) -> str:
+        """
+        Make a URL like this: https://github.com/Ajatt-Tools/kitsunekko-mirror/tree/main/subtitles/ShowName
+        """
+        return full_site_url_to_resource(
+            global_url=no_trailing_slash(self._cfg.git_subtitles_dir_url),
+            site_dir=self._cfg.destination,
+            file_path=path,
+        )
 
 
 @beartype
