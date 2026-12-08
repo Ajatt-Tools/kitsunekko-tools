@@ -1052,9 +1052,9 @@ main a[href$=".srt"]::before {
     box-shadow: 0 1px 4px 0 var(--elem-shadow-color);
 }
 
-/* While sorting, show a notification. */
+/* Use the root for operation feedback. The pink theme uses both body pseudo-elements for decoration. */
 
-body::after {
+:root::after {
     content: "Sorting...";
     font-weight: bold;
     font-size: 1.5rem;
@@ -1079,8 +1079,8 @@ body::after {
 }
 
 /* When sorting or downloading, show the overlay. */
-body:has(.entries_table[data-is-sorting="true"])::after,
-body:has(section[data-is-downloading="true"])::after {
+:root:has(.entries_table[data-is-sorting="true"])::after,
+:root:has(section[data-is-downloading="true"])::after {
     display: block;
     opacity: 1;
     translate: -50% -50%;
@@ -1091,7 +1091,7 @@ body:has(section[data-is-downloading="true"])::after {
 }
 
 /* Downloading overlay (reuses the sorting overlay pattern) */
-body:has([data-is-downloading="true"])::after {
+:root:has([data-is-downloading="true"])::after {
     content: "Downloading...";
 }
 
