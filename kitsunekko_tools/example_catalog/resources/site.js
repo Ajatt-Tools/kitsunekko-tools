@@ -504,6 +504,77 @@
         document.querySelector("#sidebar-go-top")?.addEventListener("click", close_sidebar);
     }
 
+    // Theme, clipboard, and external-link behavior adapted from:
+    // https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js
+    const is_external = anchor => {
+        return anchor.host && anchor.host !== window.location.host;
+    };
+
+    const copy_to_clipboard = str => {
+        if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(str);
+        } else {
+            return Promise.reject("The Clipboard API is not available.");
+        }
+    };
+
+    const select_text = text_node => {
+        const [range, sel] = [document.createRange(), window.getSelection()];
+        range.selectNodeContents(text_node);
+        sel.removeAllRanges();
+        sel.addRange(range);
+    };
+
+    const create_code_select_button = text_node => {
+        return Object.assign(document.createElement("button"), {
+            type: "button",
+            className: "code_select_button",
+            value: "select",
+            title: "Copy to clipboard",
+            onclick: click => {
+                copy_to_clipboard(text_node.innerText)
+                    .then(() => {
+                        click.target.setAttribute("status", "copied");
+                    })
+                    .catch(() => {
+                        select_text(text_node);
+                        click.target.setAttribute("status", "selected");
+                    })
+                    .finally(() => {
+                        setTimeout(() => click.target.removeAttribute("status"), "800");
+                    });
+            },
+        });
+    };
+
+    const ThemePicker = Object.freeze({
+        key: "blog-theme",
+        set_onclick_handlers() {
+            document.querySelectorAll(`input[name="${this.key}"]`).forEach(input_element => {
+                input_element.addEventListener("click", () => {
+                    localStorage.setItem(this.key, input_element.id);
+                    // fallback for no :has() support
+                    document.documentElement.className = input_element.id;
+                });
+            });
+        },
+        restore_theme_on_load() {
+            const user_selected_theme = localStorage.getItem(this.key) || "light";
+            document.querySelector(`input[name="${this.key}"]#${user_selected_theme}`).checked = true;
+            document.documentElement.className = user_selected_theme;
+        },
+        init() {
+            this.restore_theme_on_load();
+            this.set_onclick_handlers();
+        },
+    });
+
+    function open_all_external_links_in_a_new_tab() {
+        Array.from(document.getElementsByTagName("a"))
+            .filter(is_external)
+            .forEach(a => (a.target = "_blank"));
+    }
+
     /** Initialize the catalog controls and sidebar. */
     function main() {
         remove_no_js_elements();
@@ -512,6 +583,9 @@
         addSortingListeners();
         initDownloadCheckboxes();
         initSidebar();
+        ThemePicker.init();
+        open_all_external_links_in_a_new_tab();
+        document.querySelectorAll("main pre").forEach(pre => pre.append(create_code_select_button(pre)));
     }
 
     document.addEventListener("DOMContentLoaded", main);
