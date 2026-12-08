@@ -1,7 +1,8 @@
 # Example subtitle catalog
 
 This example builds a browsable catalog from the small subtitle mirror in `subtitles/`.
-It includes the HTML templates, stylesheet, JavaScript, and images that kitsunekko-tools bundles for other mirrors.
+The `templates/` and `resources/` directories are the sources bundled with kitsunekko-tools.
+Use `bash rebuild.sh` directly here. `ktools copy-site-resources` is for external subtitle catalogs only.
 
 ## Build and preview
 
@@ -14,12 +15,14 @@ hatch run ktools -c ktools.toml server
 ```
 
 The sample `ktools.toml` points to the local `subtitles/` directory, so no download or sync is needed.
-The server opens `http://127.0.0.1:8801/`. Browse the Anime or Drama index and open an entry to see its subtitle files.
+The server opens `http://127.0.0.1:8801/`.
+Browse the Anime or Drama index and open an entry to see its subtitle files.
 Press Ctrl+C to stop the server.
 
 ## Edit the catalog
 
-Edit `templates/` to change the generated HTML, or `resources/` to change the styling, interactions, or images.
+Edit `templates/` to change the generated HTML.
+Edit `resources/` to change the styling, interactions, or images.
 To change which entries and files appear, edit the sample mirror in `subtitles/`.
 Run `bash rebuild.sh` again from this directory, then refresh the browser.
 The rebuild replaces `_site/`, so edit the source files rather than the generated pages.

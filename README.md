@@ -78,6 +78,10 @@ The `skip_older` config parameter controls what files should be skipped during r
 
 Build the catalog, then serve the generated `_site` directory locally.
 
+For an existing mirror, back up any customized templates and resources first.
+Run `ktools copy-site-resources` before rebuilding to install the updated catalog layout and sidebar controls.
+This replaces the mirror's local templates and resources.
+
 ```bash
 ktools build
 ktools server
