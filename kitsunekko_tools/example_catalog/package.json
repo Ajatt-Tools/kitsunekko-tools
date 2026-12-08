@@ -9,8 +9,10 @@
         "test": "vitest run --coverage"
     },
     "devDependencies": {
+        "@vitest/browser-playwright": "5.1.2",
         "@vitest/coverage-v8": "5.1.2",
         "jsdom": "31.0.1",
+        "playwright": "1.65.2",
         "vitest": "5.1.2"
     }
 }
