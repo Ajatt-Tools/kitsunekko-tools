@@ -29,6 +29,9 @@
 (function () {
     "use strict";
 
+    /** Look up a catalog control by its HTML id. */
+    const $ = id => document.getElementById(id);
+
     // Sort direction constants
     const SortDirection = {
         ASC: "sort-asc",
@@ -487,14 +490,148 @@
         }
     }
 
+    /**
+     * Dismiss the menu when a click lands outside the header and sidebar.
+     * https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L287-L295
+     */
+    function closeSidebarOnOutsideClick(event) {
+        // Inert content sends outside clicks to the body, not necessarily to the catalog wrapper.
+        if (event.target instanceof Element && !event.target.closest("header, #sidebar")) {
+            close_sidebar();
+        }
+    }
+
+    /** Wire sidebar dismissal on catalog index and entry pages. */
+    function initSidebar() {
+        document.addEventListener("click", closeSidebarOnOutsideClick);
+        document.querySelector("#sidebar-go-top")?.addEventListener("click", close_sidebar);
+    }
+
+    // Theme selection adapted from:
+    // https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L239-L259
+    const ThemePicker = Object.freeze({
+        key: "blog-theme",
+        /** Use the default theme if the browser blocks storage access. */
+        readPreference() {
+            try {
+                return localStorage.getItem(this.key);
+            } catch (error) {
+                console.log("Could not read the saved theme. Using light for this visit.", error);
+                return null;
+            }
+        },
+        /** Remember the current theme when the browser allows writes. */
+        savePreference(theme) {
+            try {
+                localStorage.setItem(this.key, theme);
+            } catch (error) {
+                console.log("Could not save the selected theme. It still applies for this visit.", error);
+            }
+        },
+        /** Apply a theme immediately, independently of whether it can be saved. */
+        set_onclick_handlers() {
+            document.querySelectorAll(`input[name="${this.key}"]`).forEach(input_element => {
+                input_element.addEventListener("click", () => {
+                    // fallback for no :has() support
+                    document.documentElement.className = input_element.id;
+                    this.savePreference(input_element.id);
+                });
+            });
+        },
+        /** Restore the saved theme, defaulting to light. */
+        restore_theme_on_load() {
+            const savedTheme = this.readPreference();
+            const controls = document.querySelectorAll(`input[name="${this.key}"]`);
+            // A stale preference may no longer correspond to a theme control.
+            const selected = Array.from(controls).find(input => input.id === savedTheme) ?? $("light");
+            selected.checked = true;
+            document.documentElement.className = selected.id;
+        },
+        /** Initialize the three theme controls on the catalog page. */
+        init() {
+            this.restore_theme_on_load();
+            this.set_onclick_handlers();
+        },
+    });
+
+    /**
+     * Copy the command text, letting the caller select it manually if copying fails.
+     * https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L42-L77
+     * @param {string} str - Rendered code from the clicked block.
+     * @returns {Promise<void>} Rejects even if clipboard access throws before writeText returns a promise.
+     */
+    const copy_to_clipboard = async str => {
+        const clipboard = navigator.clipboard;
+        if (!clipboard?.writeText) throw new Error("The Clipboard API is not available.");
+        return clipboard.writeText(str);
+    };
+
+    /** Select the command block's contents so the visitor can copy them manually. */
+    const select_text = text_node => {
+        const [range, sel] = [document.createRange(), window.getSelection()];
+        range.selectNodeContents(text_node);
+        sel.removeAllRanges();
+        sel.addRange(range);
+    };
+
+    const COPY_FEEDBACK_MS = 800;
+
+    // All copy buttons share the document selection. A late denial must not select an older block.
+    let latestCopyClick = 0;
+
+    /** Create a copy button with its own feedback timer. */
+    const create_code_select_button = text_node => {
+        let feedbackTimer;
+        return Object.assign(document.createElement("button"), {
+            type: "button",
+            className: "code_select_button",
+            title: "Copy to clipboard",
+            onclick: async click => {
+                const button = click.currentTarget;
+                const thisClick = ++latestCopyClick;
+                clearTimeout(feedbackTimer);
+                button.removeAttribute("status");
+                const status = await copy_to_clipboard(text_node.innerText).then(
+                    () => "copied",
+                    () => "selected",
+                );
+                // Clipboard requests can finish in a different order than the clicks.
+                if (thisClick !== latestCopyClick) return;
+                if (status === "selected") select_text(text_node);
+                button.setAttribute("status", status);
+                feedbackTimer = setTimeout(() => button.removeAttribute("status"), COPY_FEEDBACK_MS);
+            },
+        });
+    };
+
+    /** Return whether an anchor points to a different host.
+     * https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L38-L40
+     */
+    const is_external = anchor => {
+        return anchor.host && anchor.host !== window.location.host;
+    };
+
+    /** Open external links in a new tab without changing existing targets on local links. */
+    function open_all_external_links_in_a_new_tab() {
+        // Walk the anchors directly so a large catalog index needs no temporary link arrays.
+        for (const anchor of document.getElementsByTagName("a")) {
+            if (is_external(anchor)) {
+                anchor.target = "_blank";
+            }
+        }
+    }
+
+    /** Initialize the catalog controls and sidebar. */
     function main() {
         remove_no_js_elements();
         adjustModTimeColumnNameToLocalTimeZone();
         adjustTableRowsToLocalTimeZone();
         addSortingListeners();
         initDownloadCheckboxes();
-        // Close the mobile sidebar on any click in the main content area.
-        document.querySelector(".subtitle_catalog_main_wrap")?.addEventListener("click", close_sidebar);
+        initSidebar();
+        ThemePicker.init();
+        open_all_external_links_in_a_new_tab();
+        document.querySelectorAll("main pre").forEach(pre => pre.append(create_code_select_button(pre)));
     }
 
     document.addEventListener("DOMContentLoaded", main);

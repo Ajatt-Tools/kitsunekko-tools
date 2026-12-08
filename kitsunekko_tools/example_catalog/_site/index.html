@@ -21,17 +21,14 @@
     <!-- In extra scripts templates can include things like jszip.min.js -->
 
     <!-- scripts -->
-    <script defer src="https://ajatt.top/blog/res/blog.js"></script>
     <script defer src="resources/site.js"></script>
 
     <!-- links -->
-    <link rel="stylesheet" href="https://ajatt.top/blog/res/blog.css" type="text/css">
     <link rel="stylesheet" href="resources/site.css" type="text/css">
     <link rel="icon" type="image/webp" href="resources/logo.webp">
     <link rel="canonical" href="https://subtitles.ajatt.top/index.html">
 </head>
 <body>
-    <input type="checkbox" id="menu-btn">
     <header>
         <a href="index.html" class="logo">
             <img alt="達元" src="resources/logo.webp">
@@ -50,15 +47,16 @@
             <a href="https://ajatt.top/blog/donating-to-tatsumoto.html">Donate</a>
             <a href="https://ajatt.top/blog/join-our-community.html" class="important">Join chat</a>
         </nav>
-        <label class="menu-btn" for="menu-btn"><span class="menu-icon hamburger"></span></label>
+        <input type="checkbox" id="menu-btn" aria-label="Menu" aria-controls="sidebar">
+        <label class="menu-btn" for="menu-btn" title="Menu"><span class="menu-icon hamburger"></span></label>
     </header>
     <div id="sidebar">
         <form action="" name="sidebar_header" class="sidebar_header">
-            <a href="index.html" title="Go home">Home</a>
+            <a class="menu-btn home-btn" href="index.html" title="Go home"><span class="menu-icon home-icon">Home</span></a>
             <input title="Light theme" type="radio" name="blog-theme" id="light" checked>
             <input title="Pink theme" type="radio" name="blog-theme" id="pink">
             <input title="Dark theme" type="radio" name="blog-theme" id="dark">
-            <a class="menu-btn" href="#" onclick="close_sidebar()" title="Go to top"><span class="menu-icon up-arrow">Up</span></a>
+            <a class="menu-btn" href="#" id="sidebar-go-top" title="Go to top"><span class="menu-icon up-arrow">Up</span></a>
             <label class="menu-btn" for="menu-btn" title="Close"><span class="menu-icon close-btn">Close</span></label>
         </form>
         <div class="important-links on-mobile">
@@ -112,7 +110,7 @@
         <tbody>
                 <tr data-timestamp="1775092888" data-entry-type="anime_tv">
                     <td data-cell="#" class="entry_number"><span class="font-mono">1</span></td>
-                    <td data-cell="Name" class="entry_name"><a href="anime_tv/[oshi-no-ko]-3rd-season.html">[Oshi no Ko] 3rd Season</a></td>
+                    <td data-cell="Name" class="entry_name"><a href="anime_tv/%5Boshi-no-ko%5D-3rd-season.html">[Oshi no Ko] 3rd Season</a></td>
                     <td data-cell="Type" class="entry_type">Anime TV</td>
                     <td data-cell="English" class="english_name">【OSHI NO KO】Season 3</td>
                     <td data-cell="Japanese" class="japanese_name">【推しの子】第3期</td>
@@ -120,7 +118,7 @@
                 </tr>
                 <tr data-timestamp="1765678826" data-entry-type="anime_tv">
                     <td data-cell="#" class="entry_number"><span class="font-mono">2</span></td>
-                    <td data-cell="Name" class="entry_name"><a href="anime_tv/spy×family-season-3.html">SPY×FAMILY Season 3</a></td>
+                    <td data-cell="Name" class="entry_name"><a href="anime_tv/spy%C3%97family-season-3.html">SPY×FAMILY Season 3</a></td>
                     <td data-cell="Type" class="entry_type">Anime TV</td>
                     <td data-cell="English" class="english_name">SPY x FAMILY Season 3</td>
                     <td data-cell="Japanese" class="japanese_name">SPY×FAMILY Season 3</td>
@@ -128,7 +126,7 @@
                 </tr>
                 <tr data-timestamp="1765664733" data-entry-type="anime_tv">
                     <td data-cell="#" class="entry_number"><span class="font-mono">3</span></td>
-                    <td data-cell="Name" class="entry_name"><a href="anime_tv/ranma-1∕2-(2024)-2nd-season.html">Ranma 1∕2 (2024) 2nd Season</a></td>
+                    <td data-cell="Name" class="entry_name"><a href="anime_tv/ranma-1%E2%88%952-%282024%29-2nd-season.html">Ranma 1∕2 (2024) 2nd Season</a></td>
                     <td data-cell="Type" class="entry_type">Anime TV</td>
                     <td data-cell="English" class="english_name">Ranma1/2 (2024) Season 2</td>
                     <td data-cell="Japanese" class="japanese_name">らんま1/2 (2024) 第2期</td>
