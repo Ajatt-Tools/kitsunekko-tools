@@ -44,6 +44,13 @@ main a[href$=".srt"]::before {
     margin: var(--gap-large) 0 var(--gap-large);
 }
 
+/* The index has its own wide wrapper, outside blog.css's #divbodyholder rule.
+   While the menu is open, Tab skips the catalog links behind it.
+   https://developer.mozilla.org/en-US/docs/Web/CSS/interactivity */
+header:has(#menu-btn:checked) ~ .subtitle_catalog_main_wrap {
+    interactivity: inert;
+}
+
 .subtitle_catalog_main {
     background-color: transparent;
     margin: 0 auto;

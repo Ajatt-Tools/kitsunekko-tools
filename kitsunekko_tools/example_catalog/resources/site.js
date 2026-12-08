@@ -487,14 +487,31 @@
         }
     }
 
+    /**
+     * Dismiss the menu when a click lands outside the header and sidebar.
+     * https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L287-L295
+     */
+    function closeSidebarOnOutsideClick(event) {
+        // Inert content sends outside clicks to the body, not necessarily to the catalog wrapper.
+        if (event.target instanceof Element && !event.target.closest("header, #sidebar")) {
+            close_sidebar();
+        }
+    }
+
+    /** Wire sidebar dismissal on index, entry, and not-found pages without inline handlers. */
+    function initSidebar() {
+        document.addEventListener("click", closeSidebarOnOutsideClick);
+        document.querySelector("#sidebar-go-top")?.addEventListener("click", close_sidebar);
+    }
+
+    /** Initialize the catalog controls and sidebar. */
     function main() {
         remove_no_js_elements();
         adjustModTimeColumnNameToLocalTimeZone();
         adjustTableRowsToLocalTimeZone();
         addSortingListeners();
         initDownloadCheckboxes();
-        // Close the mobile sidebar on any click in the main content area.
-        document.querySelector(".subtitle_catalog_main_wrap")?.addEventListener("click", close_sidebar);
+        initSidebar();
     }
 
     document.addEventListener("DOMContentLoaded", main);
