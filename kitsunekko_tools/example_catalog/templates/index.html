@@ -35,7 +35,7 @@
                 {% if entry.meta %}
                 <tr data-timestamp="{{ entry.meta.last_modified | timestamp_int }}" data-entry-type="{{ entry.meta.entry_type.name }}">
                     <td data-cell="#" class="entry_number"><span class="font-mono">{{ loop.index }}</span></td>
-                    <td data-cell="Name" class="entry_name"><a href="{{ entry.site_path_to_html_file | as_relative_to(ctx.output_file_path) }}">{{ entry.path_to_dir.name }}</a></td>
+                    <td data-cell="Name" class="entry_name"><a href="{{ entry.site_path_to_html_file | as_rel_url }}">{{ entry.path_to_dir.name }}</a></td>
                     <td data-cell="Type" class="entry_type">{{ entry.meta.entry_type.value }}</td>
                     <td data-cell="English" class="english_name">{{ entry.meta.english_name }}</td>
                     <td data-cell="Japanese" class="japanese_name">{{ entry.meta.japanese_name }}</td>
@@ -44,12 +44,12 @@
                 {% else %}
                 <tr data-timestamp="0" data-entry-type="{{ ctx.EntryType.unsorted.name }}">
                     <td data-cell="#" class="entry_number"><span class="font-mono">{{ loop.index }}</span></td>
-                    <td colspan="5" data-cell="Name" class="entry_name missing_meta"><a href="{{ entry.site_path_to_html_file | as_relative_to(ctx.output_file_path) }}">{{ entry.path_to_dir.name }}</a></td>
+                    <td colspan="5" data-cell="Name" class="entry_name missing_meta"><a href="{{ entry.site_path_to_html_file | as_rel_url }}">{{ entry.path_to_dir.name }}</a></td>
                 </tr>
                 {% endif %}
             {% endfor %}
             <tr class="subtitle_catalog_end">
-                <td colspan="6"><a href="{{ paths.index_file_path | as_relative_to(ctx.output_file_path) }}#" class="logo">Back to Index</a></td>
+                <td colspan="6"><a href="{{ paths.index_file_path | as_rel_url }}#" class="logo">Back to Index</a></td>
             </tr>
         </tbody>
     </table>

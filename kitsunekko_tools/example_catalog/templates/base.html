@@ -23,25 +23,25 @@
 
     <!-- scripts -->
     <script defer src="{{ join_url(ctx.site_blog_url, "res/blog.js") }}"></script>
-    <script defer src="{{ ctx.js_file_path | as_relative_to(ctx.output_file_path) }}"></script>
+    <script defer src="{{ ctx.js_file_path | as_rel_url }}"></script>
 
     <!-- links -->
     <link rel="stylesheet" href="{{ join_url(ctx.site_blog_url, "res/blog.css") }}" type="text/css">
-    <link rel="stylesheet" href="{{ ctx.css_file_path | as_relative_to(ctx.output_file_path) }}" type="text/css">
-    <link rel="icon" type="{{ ctx.favicon_path | mime_type }}" href="{{ ctx.favicon_path | as_relative_to(ctx.output_file_path) }}">
+    <link rel="stylesheet" href="{{ ctx.css_file_path | as_rel_url }}" type="text/css">
+    <link rel="icon" type="{{ ctx.favicon_path | mime_type }}" href="{{ ctx.favicon_path | as_rel_url }}">
     <link rel="canonical" href="{{ ctx.request_url }}">
 </head>
 <body>
     {% block header %}
     <header>
-        <a href="{{ paths.index_file_path | as_relative_to(ctx.output_file_path) }}" class="logo">
-            <img alt="達元" src="{{ ctx.favicon_path | as_relative_to(ctx.output_file_path) }}">
+        <a href="{{ paths.index_file_path | as_rel_url }}" class="logo">
+            <img alt="達元" src="{{ ctx.favicon_path | as_rel_url }}">
             <span>subtitles</span>
         </a>
         <nav>
             <!-- Subtitles catalog -->
-            <a href="{{ paths.index_file_path | as_relative_to(ctx.output_file_path) }}" title="Anime">Anime</a>
-            <a href="{{ paths.drama_index_file_path | as_relative_to(ctx.output_file_path) }}" title="Drama">Drama</a>
+            <a href="{{ paths.index_file_path | as_rel_url }}" title="Anime">Anime</a>
+            <a href="{{ paths.drama_index_file_path | as_rel_url }}" title="Drama">Drama</a>
             <a href="{{ cfg.repo_github_url }}" title="Repository on GitHub" target="_blank" rel="noopener noreferrer nofollow">GitHub</a>
 
             <!-- Other site links -->
@@ -58,7 +58,7 @@
     </header>
     <div id="sidebar">
         <form action="" name="sidebar_header" class="sidebar_header">
-            <a class="menu-btn home-btn" href="{{ paths.index_file_path | as_relative_to(ctx.output_file_path) }}" title="Go home"><span class="menu-icon home-icon">Home</span></a>
+            <a class="menu-btn home-btn" href="{{ paths.index_file_path | as_rel_url }}" title="Go home"><span class="menu-icon home-icon">Home</span></a>
             <input title="Light theme" type="radio" name="blog-theme" id="light" checked>
             <input title="Pink theme" type="radio" name="blog-theme" id="pink">
             <input title="Dark theme" type="radio" name="blog-theme" id="dark">
@@ -67,8 +67,8 @@
         </form>
         <div class="important-links on-mobile">
             <!-- Subtitles catalog -->
-            <a href="{{ paths.index_file_path | as_relative_to(ctx.output_file_path) }}" title="Anime subtitles">Anime subs</a>
-            <a href="{{ paths.drama_index_file_path | as_relative_to(ctx.output_file_path) }}" title="Drama subtitles">Drama subs</a>
+            <a href="{{ paths.index_file_path | as_rel_url }}" title="Anime subtitles">Anime subs</a>
+            <a href="{{ paths.drama_index_file_path | as_rel_url }}" title="Drama subtitles">Drama subs</a>
             <!-- Other site links -->
             <a href="{{ cfg.repo_github_url }}" title="Repository on GitHub" target="_blank" rel="noopener noreferrer nofollow">GitHub</a>
             <a href="{{ join_url(ctx.site_blog_url, "table-of-contents.html") }}">Guide</a>
