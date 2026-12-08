@@ -545,6 +545,8 @@
         sel.addRange(range);
     };
 
+    const COPY_FEEDBACK_MS = 800;
+
     // All copy buttons share the document selection. A late denial must not select an older block.
     let latestCopyClick = 0;
 
@@ -568,7 +570,7 @@
                 if (thisClick !== latestCopyClick) return;
                 if (status === "selected") select_text(text_node);
                 button.setAttribute("status", status);
-                feedbackTimer = setTimeout(() => button.removeAttribute("status"), 800);
+                feedbackTimer = setTimeout(() => button.removeAttribute("status"), COPY_FEEDBACK_MS);
             },
         });
     };
