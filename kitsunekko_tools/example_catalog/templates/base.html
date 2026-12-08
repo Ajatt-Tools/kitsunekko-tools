@@ -22,11 +22,9 @@
     {% block extra_scripts %}{% endblock %}
 
     <!-- scripts -->
-    <script defer src="{{ join_url(ctx.site_blog_url, "res/blog.js") }}"></script>
     <script defer src="{{ ctx.js_file_path | as_rel_url }}"></script>
 
     <!-- links -->
-    <link rel="stylesheet" href="{{ join_url(ctx.site_blog_url, "res/blog.css") }}" type="text/css">
     <link rel="stylesheet" href="{{ ctx.css_file_path | as_rel_url }}" type="text/css">
     <link rel="icon" type="{{ ctx.favicon_path | mime_type }}" href="{{ ctx.favicon_path | as_rel_url }}">
     <link rel="canonical" href="{{ ctx.request_url }}">
@@ -51,7 +49,7 @@
             <a href="{{ join_url(ctx.site_blog_url, "donating-to-tatsumoto.html") }}">Donate</a>
             <a href="{{ join_url(ctx.site_blog_url, "join-our-community.html") }}" class="important">Join chat</a>
         </nav>
-        {# Shared CSS opens the sidebar only when the checked menu input is inside the header.
+        {# Catalog CSS opens the sidebar only when the checked menu input is inside the header.
            https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/templates/base.html#L58-L77 #}
         <input type="checkbox" id="menu-btn" aria-label="Menu" aria-controls="sidebar">
         <label class="menu-btn" for="menu-btn" title="Menu"><span class="menu-icon hamburger"></span></label>
