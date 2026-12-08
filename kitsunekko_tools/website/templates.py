@@ -131,15 +131,15 @@ class JinjaEnvHolder:
         )
 
         # Add custom filters for file paths and converting paths to HTML
-        env.filters["as_relative_to"] = relative_filter
+        env.filters["as_relative_to"] = self._relative_filter
         env.filters["as_rel"] = relative_to_output_filter
         env.filters["as_rel_url"] = make_relative_url
         env.filters["as_root_url"] = self._make_root_url_filter
-        env.filters["relative_to_site_dir"] = relative_to_site_dir_filter
-        env.filters["as_full_url"] = full_url_filter
-        env.filters["as_abs_path_to_site_dir"] = as_abs_path_to_site_dir_filter
-        env.filters["as_subtitle_download_url"] = as_subtitle_download_url_filter
-        env.filters["as_subtitle_git_url"] = as_subtitle_git_url_filter
+        env.filters["relative_to_site_dir"] = self._relative_to_site_dir_filter
+        env.filters["as_full_url"] = self._full_url_filter
+        env.filters["as_abs_path_to_site_dir"] = self._as_abs_path_to_site_dir_filter
+        env.filters["as_subtitle_download_url"] = self._as_subtitle_download_url_filter
+        env.filters["as_subtitle_git_url"] = self._as_subtitle_git_url_filter
 
         # Add custom filter for integer timestamps
         env.filters["timestamp_int"] = timestamp_int
