@@ -508,20 +508,40 @@
     // https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js
     const ThemePicker = Object.freeze({
         key: "blog-theme",
+        /** Use the default theme if the browser blocks storage access. */
+        readPreference() {
+            try {
+                return localStorage.getItem(this.key);
+            } catch (error) {
+                console.log("Could not read the saved theme. Using light for this visit.", error);
+                return null;
+            }
+        },
+        /** Remember the current theme when the browser allows writes. */
+        savePreference(theme) {
+            try {
+                localStorage.setItem(this.key, theme);
+            } catch (error) {
+                console.log("Could not save the selected theme. It still applies for this visit.", error);
+            }
+        },
+        /** Apply a theme immediately, independently of whether it can be saved. */
         set_onclick_handlers() {
             document.querySelectorAll(`input[name="${this.key}"]`).forEach(input_element => {
                 input_element.addEventListener("click", () => {
-                    localStorage.setItem(this.key, input_element.id);
                     // fallback for no :has() support
                     document.documentElement.className = input_element.id;
+                    this.savePreference(input_element.id);
                 });
             });
         },
+        /** Restore the saved theme, defaulting to light. */
         restore_theme_on_load() {
-            const user_selected_theme = localStorage.getItem(this.key) || "light";
+            const user_selected_theme = this.readPreference() || "light";
             document.querySelector(`input[name="${this.key}"]#${user_selected_theme}`).checked = true;
             document.documentElement.className = user_selected_theme;
         },
+        /** Initialize the three theme controls on the catalog page. */
         init() {
             this.restore_theme_on_load();
             this.set_onclick_handlers();
