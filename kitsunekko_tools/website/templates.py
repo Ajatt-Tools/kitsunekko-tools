@@ -5,11 +5,12 @@ import datetime
 import enum
 import mimetypes
 import pathlib
+from types import SimpleNamespace
 from typing import Any
 
 import jinja2
 from beartype import beartype
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, pass_context, select_autoescape
 
 from kitsunekko_tools.common import KitsuError, join_url, no_trailing_slash
 from kitsunekko_tools.consts import FALLBACK_MIME_TYPE
@@ -17,6 +18,7 @@ from kitsunekko_tools.website.context import SiteContext
 from kitsunekko_tools.website.filesystem import (
     as_relative_to,
     full_site_url_to_resource,
+    url_quote_path,
 )
 
 DATE_FORMAT_FULL = "%a, %d %b %Y %H:%M:%S %z"
@@ -25,6 +27,21 @@ DATE_ALL_POSTS_HEADER = "%B %Y"
 DATE_ALL_POSTS_POST = "%B %d, %Y"  #  January 08, 2025
 
 from kitsunekko_tools.config import KitsuConfig
+
+
+# Adapted from Tatsublog's tatsublog/templates.py
+@pass_context
+def relative_to_output_filter(context: jinja2.runtime.Context, resource_path: pathlib.Path) -> str:
+    """Compute the relative path from the current HTML file to a resource."""
+    ctx: SimpleNamespace = context["ctx"]
+    return as_relative_to(ctx.output_file_path, resource_path).as_posix()
+
+
+@pass_context
+def make_relative_url(context: jinja2.runtime.Context, resource_path: pathlib.Path) -> str:
+    """Encode a filesystem path for a relative URL, keeping directory separators intact."""
+    ctx: SimpleNamespace = context["ctx"]
+    return url_quote_path(as_relative_to(ctx.output_file_path, resource_path))
 
 
 @beartype
@@ -116,7 +133,7 @@ class JinjaEnvHolder:
         # This filter will be used in templates like: {{ '/img/logo.webp'| relative_path }}
         @beartype
         def relative_filter(resource_path: pathlib.Path, html_file_path: pathlib.Path) -> str:
-            return as_relative_to(html_file_path, resource_path)
+            return as_relative_to(html_file_path, resource_path).as_posix()
 
         @beartype
         def relative_to_site_dir_filter(path: str | pathlib.Path) -> str:
@@ -154,6 +171,8 @@ class JinjaEnvHolder:
 
         # Add custom filters for file paths and converting paths to HTML
         env.filters["as_relative_to"] = relative_filter
+        env.filters["as_rel"] = relative_to_output_filter
+        env.filters["as_rel_url"] = make_relative_url
         env.filters["relative_to_site_dir"] = relative_to_site_dir_filter
         env.filters["as_full_url"] = full_url_filter
         env.filters["as_abs_path_to_site_dir"] = as_abs_path_to_site_dir_filter

@@ -27,20 +27,25 @@ def find_file_in_parents(file_name: str, start_from: str = ".") -> pathlib.Path:
     raise FileNotFoundError(f"couldn't find file '{file_name}'")
 
 
+def resolve_parent_only(path: pathlib.Path) -> pathlib.Path:
+    """Resolve the directory, keeping the final entry name used for publication and cleanup."""
+    return path.parent.resolve() / path.name
+
+
 @beartype
-def as_relative_to(html_file: pathlib.Path, css_or_js_include: str | pathlib.Path) -> str:
-    """Calculate relative path from HTML file to CSS/JS include.
+def as_relative_to(html_file: pathlib.Path, css_or_js_include: str | pathlib.Path) -> pathlib.Path:
+    """Calculate relative path from an HTML file to a CSS/JS resource.
 
     Examples:
-    as_relative_to(pathlib.Path("blog/post.html"), "blog/post.html") -> "post.html"
-    as_relative_to(pathlib.Path("blog/post.html"), "blog/res/blog.css") -> "res/blog.css"
-    as_relative_to(pathlib.Path("blog/post.html"), "res/blog.css") -> "../res/blog.css"
-    as_relative_to(pathlib.Path("post.html"), "res/blog.css") -> "res/blog.css"
-    as_relative_to(pathlib.Path("articles/post.html"), "css/blog.css") -> "../css/blog.css"
+    as_relative_to(pathlib.Path("blog/post.html"), "blog/post.html") -> Path("post.html")
+    as_relative_to(pathlib.Path("blog/post.html"), "blog/res/blog.css") -> Path("res/blog.css")
+    as_relative_to(pathlib.Path("blog/post.html"), "res/blog.css") -> Path("../res/blog.css")
+    as_relative_to(pathlib.Path("post.html"), "res/blog.css") -> Path("res/blog.css")
+    as_relative_to(pathlib.Path("articles/post.html"), "css/blog.css") -> Path("../css/blog.css")
     """
     # Convert string path to Path object
-    html_file = html_file.resolve()
-    include_path = pathlib.Path(css_or_js_include).resolve()
+    html_file = resolve_parent_only(html_file)
+    include_path = resolve_parent_only(pathlib.Path(css_or_js_include))
     # Get the directory of the HTML file
     html_dir = html_file.parent
 
@@ -67,7 +72,12 @@ def as_relative_to(html_file: pathlib.Path, css_or_js_include: str | pathlib.Pat
         # No levels up needed, use remaining path directly
         relative_path = pathlib.Path(*remaining_path_parts) if remaining_path_parts else pathlib.Path(".")
 
-    return relative_path.as_posix()
+    return relative_path
+
+
+def url_quote_path(path: pathlib.Path) -> str:
+    """Encode the path once, preserving slashes and leaving fragment handling to the caller."""
+    return urllib.parse.quote(path.as_posix(), safe="/")
 
 
 def full_site_url_to_resource(global_url: str, site_dir: pathlib.Path, file_path: pathlib.Path) -> str:
