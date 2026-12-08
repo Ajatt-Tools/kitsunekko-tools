@@ -21,7 +21,6 @@
 
     --link: #0366d6;
     --link-visited: #336699;
-    --link-black: #1f2628;
 
     --header-background: #f9f9f9;
     --header-item-focused-background-color: rgba(0, 0, 0, 0.04);
@@ -37,7 +36,6 @@
 
     --sidebar-background-color: #111;
     --background-secondary-color: #dee2e6;
-    --table-header-color: hsl(210, 11%, 93%);
     --code-bg-color: #f6f8fa;
     --elem-shadow-color: rgba(0, 0, 0, 0.05);
     --article-background: white;
@@ -47,7 +45,6 @@
     --box-sep-color: rgba(0, 0, 0, 10%);
     --sidebar-link-color: #ccc;
     --target-color: cornflowerblue;
-    --code-inline-bg: #f3f3f3;
 
     --sidebar-link-color-hover: #f1f1f1;
     --sidebar-important-link-color-hover: #fff6f1;
@@ -99,14 +96,11 @@
     --link-visited: var(--link);
     --link-black: #973f22;
 
-    --code-inline-color: white;
-    --code-inline-bg: #e6a2ba;
     --code-bg-color: #ffdeeb;
 
     --sidebar-link-color: #f98e9a;
     --sidebar-background-color: #fff1ea;
     --sidebar-link-color-hover: #d47999;
-    --sidebar-important-link-color-hover: #fff6f1;
     --sidebar-item-background-color-hover: #f59f92;
 
     --box-sep-color: rgba(149, 93, 75, 0.231);
@@ -188,8 +182,6 @@
     --header-important-item-hover-background-color: rgb(255, 0, 55);
 
     --code-bg-color: #4d4d4d;
-    --code-inline-bg: #1b3535;
-    --code-inline-color: var(--link);
 
     --sidebar-link-color: var(--header-link-color);
     --sidebar-link-color-hover: var(--header-link-color-hover);
@@ -466,9 +458,6 @@ pre {
 code {
     word-break: keep-all;
     font-size: 85%;
-    padding: 0.2em 0.4em;
-    background-color: var(--code-inline-bg, #f3f3f3);
-    color: var(--code-inline-color, currentColor);
     border-radius: 4px;
 }
 
@@ -479,12 +468,6 @@ pre {
     border-radius: 6px;
     padding: 1rem;
     line-height: 1.45;
-}
-
-pre code {
-    padding: 0;
-    background-color: initial;
-    color: inherit;
 }
 
 #all_posts {
