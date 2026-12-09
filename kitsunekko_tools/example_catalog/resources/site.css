@@ -566,15 +566,20 @@ body:has(input#menu-btn:checked) {
     box-shadow: var(--main-shadow), var(--overlay-shadow-off);
 }
 
+header:has(#menu-btn:not(:checked)) ~ #sidebar {
+    /* Tab must skip the controls immediately, even while the closing panel is still visible. */
+    interactivity: inert;
+}
+
 /* Opened sidebar */
 
 header:has(#menu-btn:checked) {
     & a {
         /* Keep the header visible. Browsers supporting interactivity also skip these controls when tabbing. */
         pointer-events: none;
-        interactivity: inert;
     }
 
+    & a,
     & ~ :is(#divbodyholder, .subtitle_catalog_main_wrap, footer) {
         /* While the menu is open, Tab skips the page content and footer.
            https://developer.mozilla.org/en-US/docs/Web/CSS/interactivity */
