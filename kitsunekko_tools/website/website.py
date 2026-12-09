@@ -310,7 +310,7 @@ class WebSiteBuilder:
         entry.site_path_to_html_file.write_text(html_content, encoding="utf-8")
 
     def copy_site_resources(self) -> None:
-        """Replace local catalog resources and templates unless either is the configured destination."""
+        """Replace an external catalog's local resources and templates with the bundled copies."""
         self._verify_targets()
         print("Removing old resources and templates.")
         shutil.rmtree(self._paths.resources_dir_path, ignore_errors=True)
@@ -321,6 +321,7 @@ class WebSiteBuilder:
         shutil.copytree(BUNDLED_TEMPLATES_DIR, self._paths.templates_dir_path)
 
     def _verify_targets(self) -> None:
+        """Raise KitsuError before deletion if either replacement target is the configured destination."""
         destination = self._cfg.destination.resolve()
         # Check both targets first so a conflict with templates also leaves resources untouched.
         for target in (self._paths.resources_dir_path, self._paths.templates_dir_path):
