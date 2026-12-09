@@ -12,5 +12,6 @@ __version__*
 
 .mypy_cache
 .pytest_cache
+/kitsunekko_tools/example_catalog/.vitest/
 .ruff_cache
 node_modules
