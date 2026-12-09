@@ -178,7 +178,10 @@ class KitsuConfig:
         return frozenset((self.destination, *(self.destination.joinpath(entry_type.name) for entry_type in EntryType)))
 
     def ensure_subdirectories(self) -> None:
-        """Create the mirror root and any missing entry-type directories."""
+        """Create missing entry-type directories under an existing mirror root."""
+        # A mistyped destination must not authorize replacing sibling resources and templates.
+        if not self.destination.is_dir():
+            raise DestDirNotFoundError(f"Destination directory does not exist: {self.destination}")
         # Git does not track empty directories, so a fresh clone may have no directory for some types.
         for dest in self.all_destinations():
             try:
