@@ -29,6 +29,9 @@
 (function () {
     "use strict";
 
+    /** Look up a catalog control by its HTML id. */
+    const $ = id => document.getElementById(id);
+
     // Sort direction constants
     const SortDirection = {
         ASC: "sort-asc",
