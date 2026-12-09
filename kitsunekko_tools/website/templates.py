@@ -100,10 +100,10 @@ def mime_type_filter(path: pathlib.Path | str) -> str:
     return mime or FALLBACK_MIME_TYPE
 
 
-# Add custom filter for converting absolute paths to relative paths
-# This filter will be used in templates like: {{ '/img/logo.webp'| relative_path }}
+# Older templates pass the output file explicitly: {{ ctx.css_file_path | as_relative_to(ctx.output_file_path) }}.
 @beartype
 def relative_filter(resource_path: pathlib.Path, html_file_path: pathlib.Path) -> str:
+    """Return the unencoded POSIX path to a resource from the specified HTML file."""
     return as_relative_to(html_file_path, resource_path).as_posix()
 
 
@@ -177,10 +177,12 @@ class JinjaEnvHolder:
 
     @beartype
     def _relative_to_site_dir_filter(self, path: str | pathlib.Path) -> str:
+        """Return the filesystem path relative to the generated site directory."""
         return str(pathlib.Path(path).relative_to(self._site_dir_path))
 
     @beartype
     def _full_url_filter(self, path: str | pathlib.Path) -> str:
+        """Return the resource's absolute URL under the configured site URL."""
         return full_site_url_to_resource(
             global_url=self._cfg.site_url,
             site_dir=self._site_dir_path,  # _site
@@ -189,6 +191,7 @@ class JinjaEnvHolder:
 
     @beartype
     def _as_abs_path_to_site_dir_filter(self, path: str | pathlib.Path) -> pathlib.Path:
+        """Join a site-relative filesystem path to the absolute output directory."""
         return self._site_dir_path.resolve().joinpath(path)
 
     @beartype

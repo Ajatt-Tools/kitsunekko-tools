@@ -28,13 +28,15 @@ def find_file_in_parents(file_name: str, start_from: str = ".") -> pathlib.Path:
 
 
 def resolve_parent_only(path: pathlib.Path) -> pathlib.Path:
-    """Resolve the directory, keeping the final entry name used for publication and cleanup."""
+    """Resolve the parent directory without replacing a published symlink's filename with its target."""
     return path.parent.resolve() / path.name
 
 
 @beartype
 def as_relative_to(html_file: pathlib.Path, css_or_js_include: str | pathlib.Path) -> pathlib.Path:
-    """Calculate relative path from an HTML file to a CSS/JS resource.
+    """Return a filesystem Path from an HTML file's directory to a published page or resource.
+
+    Python callers that need the former POSIX string result can use `.as_posix()`.
 
     Examples:
     as_relative_to(pathlib.Path("blog/post.html"), "blog/post.html") -> Path("post.html")

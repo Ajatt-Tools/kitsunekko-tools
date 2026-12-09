@@ -501,14 +501,14 @@
         }
     }
 
-    /** Wire sidebar dismissal on index, entry, and not-found pages without inline handlers. */
+    /** Wire sidebar dismissal on catalog index and entry pages. */
     function initSidebar() {
         document.addEventListener("click", closeSidebarOnOutsideClick);
         document.querySelector("#sidebar-go-top")?.addEventListener("click", close_sidebar);
     }
 
-    // Theme, clipboard, and external-link behavior adapted from:
-    // https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js
+    // Theme selection adapted from:
+    // https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L239-L259
     const ThemePicker = Object.freeze({
         key: "blog-theme",
         /** Use the default theme if the browser blocks storage access. */
@@ -555,6 +555,8 @@
     });
 
     /**
+     * Copy the command text, letting the caller select it manually if copying fails.
+     * https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L42-L77
      * @param {string} str - Rendered code from the clicked block.
      * @returns {Promise<void>} Rejects even if clipboard access throws before writeText returns a promise.
      */
@@ -564,6 +566,7 @@
         return clipboard.writeText(str);
     };
 
+    /** Select the command block's contents so the visitor can copy them manually. */
     const select_text = text_node => {
         const [range, sel] = [document.createRange(), window.getSelection()];
         range.selectNodeContents(text_node);
@@ -601,7 +604,9 @@
         });
     };
 
-    /** Return whether an anchor points to a different host. */
+    /** Return whether an anchor points to a different host.
+     * https://github.com/tatsumoto-ren/tatsumoto-ren.github.io/blob/5e1c932e4dcd8b730c108d7290aa6ad0ce06d9a9/blog/res/blog.js#L38-L40
+     */
     const is_external = anchor => {
         return anchor.host && anchor.host !== window.location.host;
     };
