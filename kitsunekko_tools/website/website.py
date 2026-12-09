@@ -192,7 +192,7 @@ class WebSiteBuilder:
 
     def __init__(self, config: KitsuConfig) -> None:
         self._cfg = config
-        self._cfg.raise_for_destination()
+        self._cfg.ensure_subdirectories()
         self._paths = WebSiteBuilderPaths.new(config)
         self._tmpl_holder = JinjaEnvHolder(
             self._cfg,
