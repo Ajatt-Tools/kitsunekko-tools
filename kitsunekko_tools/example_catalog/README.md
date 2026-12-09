@@ -33,15 +33,15 @@ From `kitsunekko_tools/example_catalog/`, install the locked dependencies:
 pnpm install --frozen-lockfile
 ```
 
-In that directory, install Playwright's headless Chromium and run the suite:
+Run `pnpm test` in that directory. It uses `chromium` or `google-chrome` from your `PATH` when available.
+If neither is available, install Playwright's headless Chromium first:
 
 ```sh
 pnpm exec playwright install --only-shell chromium
 pnpm test
 ```
 
-If Chrome or Chromium is already installed, you can skip the browser download.
-For example, to run the same suite with `/usr/bin/chromium`:
+Set `CHROMIUM_EXECUTABLE` to override browser detection. For example:
 
 ```sh
 CHROMIUM_EXECUTABLE=/usr/bin/chromium pnpm test
