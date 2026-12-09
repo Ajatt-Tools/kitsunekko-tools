@@ -10,7 +10,7 @@ import typing
 from collections.abc import Iterable, Sequence
 from typing import Self
 
-from kitsunekko_tools.common import datetime_now_utc, epoch_datetime
+from kitsunekko_tools.common import KitsuError, datetime_now_utc, epoch_datetime
 from kitsunekko_tools.config import KitsuConfig
 from kitsunekko_tools.consts import (
     BUNDLED_RESOURCES_DIR,
@@ -310,6 +310,8 @@ class WebSiteBuilder:
         entry.site_path_to_html_file.write_text(html_content, encoding="utf-8")
 
     def copy_site_resources(self) -> None:
+        """Replace local catalog resources and templates unless either is the configured destination."""
+        self._verify_targets()
         print("Removing old resources and templates.")
         shutil.rmtree(self._paths.resources_dir_path, ignore_errors=True)
         shutil.rmtree(self._paths.templates_dir_path, ignore_errors=True)
@@ -317,6 +319,13 @@ class WebSiteBuilder:
         shutil.copytree(BUNDLED_RESOURCES_DIR, self._paths.resources_dir_path)
         print("Copying templates.")
         shutil.copytree(BUNDLED_TEMPLATES_DIR, self._paths.templates_dir_path)
+
+    def _verify_targets(self) -> None:
+        destination = self._cfg.destination.resolve()
+        # Check both targets first so a conflict with templates also leaves resources untouched.
+        for target in (self._paths.resources_dir_path, self._paths.templates_dir_path):
+            if target.resolve() == destination:
+                raise KitsuError(f"Cannot replace {target}: it is the configured destination.")
 
     def _mk_path_to_entry_html_file(self, entry_name: str, entry_type: EntryType) -> pathlib.Path:
         return self._paths.site_destinations[entry_type] / f"{name_to_addr(entry_name)}.html"
