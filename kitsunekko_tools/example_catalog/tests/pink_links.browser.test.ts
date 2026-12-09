@@ -1,7 +1,7 @@
 // Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
 // License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test } from "vitest";
 import { page } from "vitest/browser";
 
 import "../resources/site.css";
@@ -54,28 +54,33 @@ async function minimumContrast(link: HTMLAnchorElement, backdrop: HTMLElement): 
     return minimum;
 }
 
-describe("pink link contrast", () => {
-    test.each(["content", "sidebar", "hover", "focus"])("keeps %s links readable", async state => {
-        const root = document.documentElement;
-        root.classList.add("pink");
-        const fixture = document.createElement("div");
-        fixture.innerHTML = `<header><input type="checkbox" id="menu-btn" checked></header>
+/** Mount the themed content and open sidebar for the duration of a contrast measurement. */
+function mountPinkLinks(): HTMLElement {
+    const root = document.documentElement;
+    root.classList.add("pink");
+    const fixture = document.createElement("div");
+    fixture.innerHTML = `<header><input type="checkbox" id="menu-btn" checked></header>
             <div id="sidebar"><div class="important-links"><a href="#guide">Guide</a></div></div>
             <main><a href="#entry">Entry</a></main>`;
-        document.body.append(fixture);
-        try {
-            const content = state === "content";
-            const link = fixture.querySelector<HTMLAnchorElement>(content ? "main a" : "#sidebar a")!;
-            // Disable the link's transition before changing state so we measure its final colors.
-            link.style.transition = "none";
-            if (state === "hover") await page.getByRole("link", { name: "Guide" }).hover();
-            if (state === "focus") link.focus();
-            if (state === "hover" || state === "focus") expect(link.matches(`:${state}`)).toBe(true);
-            const backdrop = content ? document.body : fixture.querySelector<HTMLElement>("#sidebar")!;
-            expect(await minimumContrast(link, backdrop)).toBeGreaterThanOrEqual(4.5);
-        } finally {
-            fixture.remove();
-            root.classList.remove("pink");
-        }
+    document.body.append(fixture);
+    onTestFinished(() => {
+        fixture.remove();
+        root.classList.remove("pink");
+    });
+    return fixture;
+}
+
+describe("pink link contrast", () => {
+    test.each(["content", "sidebar", "hover", "focus"])("keeps %s links readable", async state => {
+        const fixture = mountPinkLinks();
+        const content = state === "content";
+        const link = fixture.querySelector<HTMLAnchorElement>(content ? "main a" : "#sidebar a")!;
+        // Disable the link's transition before changing state so we measure its final colors.
+        link.style.transition = "none";
+        if (state === "hover") await page.getByRole("link", { name: "Guide" }).hover();
+        if (state === "focus") link.focus();
+        if (state === "hover" || state === "focus") expect(link.matches(`:${state}`)).toBe(true);
+        const backdrop = content ? document.body : fixture.querySelector<HTMLElement>("#sidebar")!;
+        expect(await minimumContrast(link, backdrop)).toBeGreaterThanOrEqual(4.5);
     });
 });

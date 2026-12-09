@@ -34,11 +34,13 @@ test.each([
     await userEvent.keyboard("[Tab]");
     expect(document.activeElement).toBe(fixture.lastElementChild);
 
+    await Promise.all(sidebar.getAnimations().map(animation => animation.finished));
     toggle.focus();
-    await userEvent.keyboard("[Space]");
+    // Tab while the panel is still sliding out, not after visibility becomes hidden.
+    await userEvent.keyboard("[Space][Tab]");
     expect(toggle.checked).toBe(false);
+    const focused = document.activeElement;
+    expect(fixture.querySelector("main")!.contains(focused)).toBe(true);
     await expect.poll(() => getComputedStyle(sidebar).visibility).toBe("hidden");
-    fixture.querySelector<HTMLElement>("footer a")!.focus();
-    await userEvent.keyboard("[ShiftLeft>][Tab][/ShiftLeft]");
-    expect(document.activeElement?.matches("main a[href]")).toBe(true);
+    expect(document.activeElement).toBe(focused);
 });

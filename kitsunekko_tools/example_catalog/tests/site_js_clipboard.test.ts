@@ -5,6 +5,14 @@ import { describe, expect, onTestFinished, test, vi } from "vitest";
 
 import { bootCatalogPage, bootCopyControls } from "./site_js_helpers";
 
+/** A denied write should select every character of the clicked command, in its own block. */
+function expectCommandSelected(win: Window, command: HTMLPreElement): void {
+    const selection = win.getSelection()!;
+    expect(command.innerText.trim()).not.toBe("");
+    expect(selection.getRangeAt(0).commonAncestorContainer).toBe(command);
+    expect(selection.toString()).toBe(command.innerText);
+}
+
 describe("command copy controls", () => {
     test("installs one button per command when the entry finishes loading", async () => {
         const { win, dom } = await bootCatalogPage("anime_tv/spy×family-season-3.html");
@@ -40,8 +48,7 @@ describe("command copy controls", () => {
             buttons[0].click();
             await vi.advanceTimersByTimeAsync(0);
             expect(buttons[0].getAttribute("status")).toBe("selected");
-            expect(commands[0].innerText.trim()).not.toBe("");
-            expect(win.getSelection()!.toString()).toBe(commands[0].innerText);
+            expectCommandSelected(win, commands[0]);
         },
     );
 
@@ -67,10 +74,7 @@ describe("command copy controls", () => {
         expect(buttons[next].getAttribute("status")).toBe(success ? "copied" : "selected");
         if (next !== 0) expect(buttons[0].hasAttribute("status")).toBe(false);
         if (success) expect(win.getSelection()!.rangeCount).toBe(0);
-        else {
-            expect(win.getSelection()!.getRangeAt(0).commonAncestorContainer).toBe(commands[next]);
-            expect(win.getSelection()!.toString()).toBe(commands[next].innerText);
-        }
+        else expectCommandSelected(win, commands[next]);
     });
 
     test("selects the whole command even if the visitor selected a word while copying", async () => {
@@ -85,7 +89,7 @@ describe("command copy controls", () => {
         expect(selection.toString()).not.toBe(commands[0].innerText);
         pending.reject(new Error("Write denied"));
         await vi.advanceTimersByTimeAsync(0);
-        expect(selection.toString()).toBe(commands[0].innerText);
+        expectCommandSelected(win, commands[0]);
         expect(buttons[0].getAttribute("status")).toBe("selected");
     });
 

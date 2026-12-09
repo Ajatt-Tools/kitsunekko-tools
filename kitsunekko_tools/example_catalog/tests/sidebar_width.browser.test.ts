@@ -14,6 +14,10 @@ test.each([288, 320, 375])("fits the sidebar controls in a %ipx panel", width =>
         const row = sidebar.querySelector<HTMLElement>(".sidebar_header")!;
         const controls = Array.from(row.children, control => control.getBoundingClientRect());
         const bounds = row.getBoundingClientRect();
+        // An empty or hidden row would otherwise satisfy the minimum-width checks.
+        expect(controls).toHaveLength(6);
+        expect(bounds.width).toBeGreaterThan(0);
+        expect(bounds.height).toBeGreaterThan(0);
         const minimum = Math.min(bounds.height, bounds.width / controls.length);
         for (const control of controls) {
             // Allow subpixel rounding when the panel width isn't divisible by the number of controls.

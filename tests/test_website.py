@@ -11,7 +11,7 @@ from typing import NamedTuple
 import pytest
 
 from kitsunekko_tools.__main__ import Application
-from kitsunekko_tools.common import join_url
+from kitsunekko_tools.common import KitsuError, join_url
 from kitsunekko_tools.config import DestDirNotFoundError, KitsuConfig
 from kitsunekko_tools.consts import (
     ARCHIVE_FILE_TYPES,
@@ -202,6 +202,7 @@ class TestCatalogDirectories:
         builder = WebSiteBuilder(config)
         builder.copy_site_resources()
         builder.build()
+        assert (tmp_path / "_site" / "404.html").is_file()
         WebSiteBuilder(config).build()
         assert {path.name for path in config.destination.iterdir() if path.is_dir()} == {
             kind.name for kind in EntryType
@@ -234,6 +235,28 @@ class TestCatalogDirectories:
         assert not destination.exists()
         for sentinel in sentinels:
             assert sentinel.read_text(encoding="utf-8") == "custom"
+
+    @pytest.mark.parametrize("name,sibling", [("resources", "templates"), ("templates", "resources")])
+    def test_copy_resources_rejects_destination_collision(
+        self, tmp_path: pathlib.Path, name: str, sibling: str
+    ) -> None:
+        """A conflict with either replacement target must preserve files in both directories."""
+        destination = tmp_path / name
+        subtitle = destination / EntryType.anime_tv.name / "show" / "episode.srt"
+        subtitle.parent.mkdir(parents=True)
+        subtitle.write_text("subtitles", encoding="utf-8")
+        custom_file = tmp_path / sibling / "custom.txt"
+        custom_file.parent.mkdir()
+        custom_file.write_text("custom", encoding="utf-8")
+        config_path = tmp_path / "ktools.toml"
+        config_path.write_text(f'destination = "{destination.as_posix()}"\n', encoding="utf-8")
+
+        with pytest.raises(KitsuError) as error:
+            Application(config_path=str(config_path)).copy_site_resources()
+
+        assert str(error.value) == f"Cannot replace {destination}: it is the configured destination."
+        assert subtitle.read_text(encoding="utf-8") == "subtitles"
+        assert custom_file.read_text(encoding="utf-8") == "custom"
 
     @pytest.mark.parametrize("collision_path", [".", EntryType.anime_movie.name])
     def test_invalid_destination(self, tmp_path: pathlib.Path, collision_path: str) -> None:
