@@ -17,6 +17,7 @@ from kitsunekko_tools.local_state import KitsuDirectoryMeta
 from kitsunekko_tools.scrapper.types import NoMetaDirectoryEntry
 from kitsunekko_tools.server import make_server
 from kitsunekko_tools.website.context import (
+    NOT_FOUND_TEMPLATE_NAME,
     SITE_BUILD_LOCATION_NAME,
     WebSiteBuilderPaths,
 )
@@ -190,7 +191,7 @@ def make_paths(tmp_path: pathlib.Path) -> WebSiteBuilderPaths:
         templates_dir_path=tmp_path / "templates",
         resources_dir_path=tmp_path / "resources",
         index_file_path=site / "index.html",
-        not_found_file_path=site / "not_found.html",
+        not_found_file_path=site / NOT_FOUND_TEMPLATE_NAME,
         drama_index_file_path=site / "drama.html",
         sitemap_file_path=site / "sitemap.xml",
         robots_file_path=site / "robots.txt",

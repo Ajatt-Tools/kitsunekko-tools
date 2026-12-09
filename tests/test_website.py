@@ -1,5 +1,6 @@
 # Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
 # License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
+import dataclasses
 import datetime
 import pathlib
 import re
@@ -9,8 +10,9 @@ from typing import NamedTuple
 
 import pytest
 
+from kitsunekko_tools.__main__ import Application
 from kitsunekko_tools.common import join_url
-from kitsunekko_tools.config import KitsuConfig
+from kitsunekko_tools.config import DestDirNotFoundError, KitsuConfig
 from kitsunekko_tools.consts import (
     ARCHIVE_FILE_TYPES,
     BUNDLED_RESOURCES_DIR,
@@ -186,6 +188,65 @@ def test_collect_sitemap_urls_index_pages_use_build_date(
             assert collected.last_modified == build_date
 
 
+class TestCatalogDirectories:
+    """Build fresh mirrors without tracking empty subtitle directories in Git."""
+
+    @pytest.mark.parametrize("existing_type", list(EntryType))
+    def test_build_partial_mirror_twice(self, tmp_path: pathlib.Path, existing_type: EntryType) -> None:
+        """Create every missing directory and preserve files in existing ones across rebuilds."""
+        config = dataclasses.replace(KitsuConfig.default(), destination=tmp_path / "subtitles")
+        existing = config.destination / existing_type.name
+        existing.mkdir(parents=True)
+        marker = existing / "keep.txt"
+        marker.write_text("keep", encoding="utf-8")
+        builder = WebSiteBuilder(config)
+        builder.copy_site_resources()
+        builder.build()
+        WebSiteBuilder(config).build()
+        assert {path.name for path in config.destination.iterdir() if path.is_dir()} == {
+            kind.name for kind in EntryType
+        }
+        assert marker.read_text(encoding="utf-8") == "keep"
+        assert (tmp_path / "_site" / "index.html").is_file()
+
+    @pytest.mark.parametrize("destination", ["subtitles", "nested/mirror/subtitles"])
+    def test_reject_missing_mirror(self, tmp_path: pathlib.Path, destination: str) -> None:
+        """Report the configured root without creating missing directories."""
+        config = dataclasses.replace(KitsuConfig.default(), destination=tmp_path / destination)
+        with pytest.raises(DestDirNotFoundError) as error:
+            WebSiteBuilder(config)
+        assert error.value.what == f"Destination directory does not exist: {config.destination}"
+        assert not config.destination.exists()
+
+    def test_copy_resources_preserves_siblings_without_mirror(self, tmp_path: pathlib.Path) -> None:
+        """A missing mirror must stop the copy command before it touches existing sibling files."""
+        destination = tmp_path / "subtitles"
+        config_path = tmp_path / "ktools.toml"
+        config_path.write_text(f'destination = "{destination.as_posix()}"\n', encoding="utf-8")
+        sentinels = [tmp_path / folder / "keep.txt" for folder in ("templates", "resources")]
+        for sentinel in sentinels:
+            sentinel.parent.mkdir()
+            sentinel.write_text("custom", encoding="utf-8")
+
+        with pytest.raises(DestDirNotFoundError):
+            Application(config_path=str(config_path)).copy_site_resources()
+
+        assert not destination.exists()
+        for sentinel in sentinels:
+            assert sentinel.read_text(encoding="utf-8") == "custom"
+
+    @pytest.mark.parametrize("collision_path", [".", EntryType.anime_movie.name])
+    def test_invalid_destination(self, tmp_path: pathlib.Path, collision_path: str) -> None:
+        """Preserve files occupying either the mirror root or an entry-type directory."""
+        config = dataclasses.replace(KitsuConfig.default(), destination=tmp_path / "subtitles")
+        collision = config.destination / collision_path
+        collision.parent.mkdir(parents=True, exist_ok=True)
+        collision.write_text("keep", encoding="utf-8")
+        with pytest.raises(DestDirNotFoundError):
+            WebSiteBuilder(config)
+        assert collision.read_text(encoding="utf-8") == "keep"
+
+
 @pytest.fixture
 def tmp_site_builder(tmp_path: pathlib.Path) -> WebSiteBuilder:
     """Create a WebSiteBuilder with a temporary directory structure."""
@@ -294,10 +355,10 @@ def test_sitemap_page_presence(
 
 
 def test_sitemap_excludes_not_found(tmp_site_builder: WebSiteBuilder) -> None:
-    """Verify not_found.html is NOT in the sitemap."""
+    """Keep the GitHub Pages error document out of the sitemap."""
     content = _generate_sitemap_content(tmp_site_builder, ())
     root = ET.fromstring(content)
-    assert "not_found.html" not in _sitemap_filenames(root)
+    assert "404.html" not in _sitemap_filenames(root)
 
 
 @pytest.mark.parametrize(

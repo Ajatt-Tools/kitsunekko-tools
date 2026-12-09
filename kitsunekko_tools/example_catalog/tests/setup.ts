@@ -3,9 +3,10 @@
 
 import { afterEach, beforeEach, vi } from "vitest";
 
-/** Enable deterministic timers before each catalog JavaScript test. */
+/** Control clipboard feedback timeouts while letting JSDOM finish loading the page. */
 function enableFakeTimers(): void {
-    vi.useFakeTimers();
+    // JSDOM 31 uses setImmediate to dispatch DOMContentLoaded. Faking it stalls the boot helpers.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 }
 
 /** Restore timer and mock state after each catalog JavaScript test. */

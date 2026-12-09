@@ -6,8 +6,8 @@ import { describe, expect, test } from "vitest";
 import { bootSite, checkboxes, clickCheckbox, downloadButton, selectedCount } from "./site_js_helpers";
 
 describe("subtitle checkbox selection", () => {
-    test("updates the selected count and download button on normal checkbox changes", () => {
-        const { win, sections } = bootSite();
+    test("updates the selected count and download button on normal checkbox changes", async () => {
+        const { win, sections } = await bootSite();
         const section = sections[0];
         const files = checkboxes(section);
 
@@ -17,8 +17,8 @@ describe("subtitle checkbox selection", () => {
         expect(downloadButton(section).disabled).toBe(false);
     });
 
-    test("updates the selected count on keyboard-style checkbox changes", () => {
-        const { win, sections } = bootSite();
+    test("updates the selected count on keyboard-style checkbox changes", async () => {
+        const { win, sections } = await bootSite();
         const section = sections[0];
         const files = checkboxes(section);
 
@@ -59,8 +59,8 @@ describe("subtitle checkbox selection", () => {
             expectedChecked: [true, false, false, false],
             expectedCount: "1",
         },
-    ])("$name", ({ actions, expectedChecked, expectedCount }) => {
-        const { win, sections } = bootSite();
+    ])("$name", async ({ actions, expectedChecked, expectedCount }) => {
+        const { win, sections } = await bootSite();
         const section = sections[0];
         const files = checkboxes(section);
 
@@ -77,8 +77,8 @@ describe("subtitle checkbox selection", () => {
         { anchorSectionIndex: 1, otherSectionIndex: 0 },
     ])(
         "keeps Shift-click anchors inside subtitle section $anchorSectionIndex",
-        ({ anchorSectionIndex, otherSectionIndex }) => {
-            const { win, sections } = bootSite({
+        async ({ anchorSectionIndex, otherSectionIndex }) => {
+            const { win, sections } = await bootSite({
                 sections: [
                     { type: "ass", count: 3 },
                     { type: "srt", count: 3 },

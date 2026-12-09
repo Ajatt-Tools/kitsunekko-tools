@@ -10,6 +10,64 @@ import { JSDOM } from "jsdom";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteScriptPath = path.join(dirname, "..", "resources", "site.js");
 const siteScript = fs.readFileSync(siteScriptPath, "utf8");
+const generatedSitePath = path.join(dirname, "..", "_site");
+
+/** List the real generated catalog pages so navigation tests cover every page type. */
+export function listCatalogPages(): string[] {
+    return fs
+        .readdirSync(generatedSitePath, { recursive: true })
+        .filter(name => name.endsWith(".html"))
+        .sort();
+}
+
+/**
+ * Load a generated catalog page with only the catalog's own script.
+ * Configure the window before startup to simulate a returning visitor or a browser storage policy.
+ */
+export async function bootCatalogPage(
+    page: string,
+    configure?: (win: Window) => void,
+): Promise<{ dom: JSDOM; win: Window }> {
+    const dom = new JSDOM(fs.readFileSync(path.join(generatedSitePath, page), "utf8"), {
+        runScripts: "outside-only",
+        url: `https://subtitles.example.test/${page}`,
+    });
+    configure?.(dom.window);
+    await loadSiteScript(dom.window);
+    return { dom, win: dom.window };
+}
+
+/** Simulate denied storage access or a saved theme that can be read but not overwritten. */
+export function restrictThemeStorage(window: Window, policy: "blocked access" | "read-only storage"): void {
+    if (policy === "blocked access") {
+        Object.defineProperty(window, "localStorage", {
+            get() {
+                throw new DOMException("Storage blocked", "SecurityError");
+            },
+        });
+    } else {
+        window.localStorage.setItem("blog-theme", "pink");
+        Object.defineProperty(Object.getPrototypeOf(window.localStorage), "setItem", {
+            value() {
+                throw new DOMException("Storage full", "QuotaExceededError");
+            },
+        });
+    }
+}
+
+/** Return all command blocks and their copy buttons in document order. Register cleanup for the isolated window. */
+export async function bootCopyControls(
+    cleanup: (callback: () => void) => void,
+): Promise<{ win: Window; commands: HTMLPreElement[]; buttons: HTMLButtonElement[] }> {
+    const { dom, win } = await bootCatalogPage("anime_tv/spy×family-season-3.html");
+    cleanup(() => dom.window.close());
+    const commands = [...win.document.querySelectorAll<HTMLPreElement>("main pre")];
+    for (const command of commands) {
+        // JSDOM has no layout engine. Supply the rendered command text a browser passes to the clipboard.
+        Object.defineProperty(command, "innerText", { value: command.querySelector("code")!.textContent });
+    }
+    return { win, commands, buttons: commands.map(command => command.querySelector<HTMLButtonElement>("button")!) };
+}
 
 type SectionOptions = {
     type: string;
@@ -71,19 +129,23 @@ function subtitleSection({ type, count }: SectionOptions): string {
  * @returns The isolated JSDOM instance.
  */
 function makeSiteDom({ sections = [{ type: "srt", count: 4 }] }: BootSiteOptions = {}): JSDOM {
-    return new JSDOM(`<main class="no-js">${sections.map(subtitleSection).join("")}</main>`, {
+    const themes = ["light", "pink", "dark"].map(id => `<input type="radio" name="blog-theme" id="${id}">`).join("");
+    return new JSDOM(`${themes}<main class="no-js">${sections.map(subtitleSection).join("")}</main>`, {
         runScripts: "outside-only",
         url: "https://subtitles.example.test/anime_tv/example.html",
     });
 }
 
 /**
- * Evaluate the production site script and trigger its initialization event.
+ * Evaluate the script before JSDOM fires DOMContentLoaded, then wait for its handlers.
  * @param win Window belonging to the isolated test DOM.
  */
-function loadSiteScript(win: Window): void {
+async function loadSiteScript(win: Window): Promise<void> {
     win.eval(`${siteScript}\n//# sourceURL=file://${siteScriptPath}`);
-    win.document.dispatchEvent(new win.Event("DOMContentLoaded"));
+    // Dispatching a synthetic event here would install a second set of handlers at native load.
+    await new Promise<void>(resolve =>
+        win.document.addEventListener("DOMContentLoaded", () => resolve(), { once: true }),
+    );
 }
 
 /**
@@ -91,12 +153,14 @@ function loadSiteScript(win: Window): void {
  * @param options Optional section definitions.
  * @returns The DOM, its window, and initialized subtitle sections.
  */
-export function bootSite(options: BootSiteOptions = {}): { dom: JSDOM; win: Window; sections: HTMLElement[] } {
+export async function bootSite(
+    options: BootSiteOptions = {},
+): Promise<{ dom: JSDOM; win: Window; sections: HTMLElement[] }> {
     const dom = makeSiteDom(options);
     const win = dom.window;
     win.URL.createObjectURL = () => "blob:subtitles-test";
     win.URL.revokeObjectURL = () => {};
-    loadSiteScript(win);
+    await loadSiteScript(win);
     return {
         dom,
         win,
