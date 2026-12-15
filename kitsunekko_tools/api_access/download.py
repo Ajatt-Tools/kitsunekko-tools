@@ -90,7 +90,8 @@ def api_make_payload(directory: KitsuDirectoryEntry, found_files: Iterable[ApiFi
     )
 
 
-def handle_response_status(response: httpx2.Response):
+def handle_response_status(response: httpx2.Response) -> None:
+    """Return on success or raise an error for an unsuccessful API response."""
     match status := ApiResponseCode(response.status_code):
         case ApiResponseCode.successful:
             return
