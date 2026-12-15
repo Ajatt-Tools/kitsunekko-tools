@@ -14,7 +14,7 @@ authors = [
   { name = "Ren Tatsumoto", email = "tatsu@autistici.org" },
 ]
 dependencies = [
-  "httpx[socks]>=0.28",
+  "httpx2[socks]>=2.18.1",
   "fire>=0.6.0",
   "beartype>=0.10.0",
   "Jinja2>=3.1.0",
