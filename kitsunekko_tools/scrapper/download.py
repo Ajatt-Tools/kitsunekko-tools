@@ -7,7 +7,7 @@ import pathlib
 import typing
 from collections.abc import Sequence
 
-import httpx
+import httpx2
 
 from kitsunekko_tools.common import KitsuError, datetime_now_utc
 from kitsunekko_tools.config import KitsuConfig
@@ -100,8 +100,8 @@ class FetchState(typing.NamedTuple):
         return len(self.to_visit) > 0
 
 
-def get_http_client(config: KitsuConfig) -> httpx.AsyncClient:
-    return httpx.AsyncClient(
+def get_http_client(config: KitsuConfig) -> httpx2.AsyncClient:
+    return httpx2.AsyncClient(
         proxy=config.proxy,
         headers=config.headers,
         timeout=config.timeout,
@@ -145,7 +145,7 @@ class KitsuScrapper(ClientBase):
             return True
         return location.mod_timestamp >= (self._now - self._config.skip_older)
 
-    async def crawl_page(self, client: httpx.AsyncClient, anime_dir: AnimeDir) -> PageCrawlResult:
+    async def crawl_page(self, client: httpx2.AsyncClient, anime_dir: AnimeDir) -> PageCrawlResult:
         try:
             r = await client.get(anime_dir.url)
         except Exception as e:
@@ -175,7 +175,7 @@ class KitsuScrapper(ClientBase):
             ignore_list=IgnoreTSVForDir(ignore_filepath=(out_dir_path / IGNORE_FILENAME)),
         )
 
-    async def find_subs_all(self, client: httpx.AsyncClient, to_visit: set[AnimeDir]) -> FetchResult:
+    async def find_subs_all(self, client: httpx2.AsyncClient, to_visit: set[AnimeDir]) -> FetchResult:
         results = FetchResult.new()
         for fut in asyncio.as_completed([self.crawl_page(client, page) for page in to_visit]):
             try:

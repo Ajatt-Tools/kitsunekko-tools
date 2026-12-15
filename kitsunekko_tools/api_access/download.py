@@ -8,7 +8,7 @@ import enum
 import typing
 from collections.abc import Coroutine, Iterable, Sequence
 
-import httpx
+import httpx2
 
 from kitsunekko_tools.api_access.directory_entry import KitsuDirectoryEntry
 from kitsunekko_tools.api_access.file_entry import ApiFileEntry, iter_directory_files
@@ -46,8 +46,8 @@ class ApiResponseCode(enum.Enum):
     rate_limit_exceeded = 429
 
 
-def get_http_api_client(config: KitsuConfig) -> httpx.AsyncClient:
-    return httpx.AsyncClient(
+def get_http_api_client(config: KitsuConfig) -> httpx2.AsyncClient:
+    return httpx2.AsyncClient(
         proxy=config.proxy,
         headers=typing.cast(typing.Mapping[str, str], config.api_headers()),
         timeout=config.timeout,
@@ -90,7 +90,7 @@ def api_make_payload(directory: KitsuDirectoryEntry, found_files: Iterable[ApiFi
     )
 
 
-def handle_response_status(response: httpx.Response):
+def handle_response_status(response: httpx2.Response):
     match status := ApiResponseCode(response.status_code):
         case ApiResponseCode.successful:
             return
@@ -100,7 +100,7 @@ def handle_response_status(response: httpx.Response):
             raise ApiBadStatusError(status)
 
 
-async def get_directory_files(client: httpx.AsyncClient, details_url: str) -> Sequence[ApiFileEntry]:
+async def get_directory_files(client: httpx2.AsyncClient, details_url: str) -> Sequence[ApiFileEntry]:
     try:
         r = await client.get(details_url)
     except Exception as e:
@@ -110,7 +110,7 @@ async def get_directory_files(client: httpx.AsyncClient, details_url: str) -> Se
         return [*iter_directory_files(r.json())]
 
 
-async def get_catalog_dirs(client: httpx.AsyncClient, search_url: str) -> Sequence[ApiDirectoryEntry]:
+async def get_catalog_dirs(client: httpx2.AsyncClient, search_url: str) -> Sequence[ApiDirectoryEntry]:
     try:
         r = await client.get(search_url)
     except Exception as e:
@@ -172,7 +172,7 @@ class ApiSyncClient(ClientBase):
             except (KitsuConnectionError, ApiBadStatusError) as e:
                 print(e)
 
-    async def _visit_directory(self, client: httpx.AsyncClient, directory: KitsuDirectoryEntry) -> None:
+    async def _visit_directory(self, client: httpx2.AsyncClient, directory: KitsuDirectoryEntry) -> None:
         if not self._ignore_dir_mod_times and not directory.should_visit_directory():
             print(f"skipped directory that has been visited recently: '{directory.name}'")
             return
@@ -202,7 +202,7 @@ class ApiSyncClient(ClientBase):
             directory.write_meta()
             trash_files_missing_on_remote(directory, files)
 
-    async def _search_catalog(self, client: httpx.AsyncClient, search_url: str) -> None:
+    async def _search_catalog(self, client: httpx2.AsyncClient, search_url: str) -> None:
         try:
             directories = await get_catalog_dirs(client, search_url)
         except ApiRateLimitedError as e:

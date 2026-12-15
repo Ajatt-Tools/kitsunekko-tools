@@ -9,7 +9,7 @@ import enum
 import pathlib
 import typing
 
-import httpx
+import httpx2
 
 from kitsunekko_tools.api_access.directory_entry import KitsuDirectoryEntry
 from kitsunekko_tools.common import KitsuException
@@ -127,7 +127,7 @@ class KitsuSubtitleDownloader:
 
     async def download_subs(
         self,
-        client: httpx.AsyncClient,
+        client: httpx2.AsyncClient,
         entry: DownloadSubtitlesList,
     ) -> KitsuDownloadResults:
         tasks = tuple(self.download_sub(client, sub, entry.ignore_list) for sub in entry.to_download)
@@ -169,7 +169,7 @@ class KitsuSubtitleDownloader:
         return None
 
     async def download_sub(
-        self, client: httpx.AsyncClient, subtitle: KitsuSubtitleDownload, ignore_list: IgnoreTSVForDir
+        self, client: httpx2.AsyncClient, subtitle: KitsuSubtitleDownload, ignore_list: IgnoreTSVForDir
     ) -> DownloadResult:
         if skip_reason := self._should_skip_download(subtitle, ignore_list):
             return DownloadResult(reason=skip_reason, subtitle=subtitle)
@@ -181,7 +181,7 @@ class KitsuSubtitleDownloader:
         except Exception as e:
             raise KitsuConnectionError(subtitle.url) from e
 
-        if r.status_code != httpx.codes.OK:
+        if r.status_code != httpx2.codes.OK:
             return DownloadResult(reason=DownloadStatus.download_failed, subtitle=subtitle, status_code=r.status_code)
 
         subtitle.ensure_subtitle_dir()

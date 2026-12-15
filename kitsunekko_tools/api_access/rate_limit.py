@@ -5,7 +5,7 @@ import time
 import typing
 from collections.abc import Mapping
 
-from httpx import Headers
+from httpx2 import Headers
 
 
 def parse_num(value: str) -> int | float:
