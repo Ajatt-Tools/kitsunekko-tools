@@ -3,6 +3,7 @@
 [![PyPi](https://img.shields.io/pypi/v/kitsunekko-tools?style=for-the-badge)](https://pypi.org/project/kitsunekko-tools/)
 [![Chat](https://img.shields.io/badge/chat-join-green?style=for-the-badge&logo=Telegram&logoColor=green)](https://tatsumoto.neocities.org/blog/join-our-community)
 [![Support](https://img.shields.io/badge/support-developer-orange?style=for-the-badge&logo=Patreon&logoColor=orange)](https://ajatt.top/blog/donating-to-tatsumoto.html)
+[![Channel](https://shields.io/badge/channel-subscribe-blue?style=for-the-badge&logo=telegram&color=3faee8)](https://t.me/ajatt_tools)
 
 A set of scripts for creating a
 local [kitsunekko](https://kitsunekko.net/)
